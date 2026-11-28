@@ -368,6 +368,10 @@
     font-weight: normal; cursor: pointer; white-space: nowrap;
 }
 .bp-econ-check input { width: auto; padding: 0; cursor: pointer; }
+/* Bonus ayarlari (ucretsiz bitirme, bina odulleri): iki kutu yan yana, dar ekranda alt alta */
+.bp-settings-grid .bp-econ-bonus { gap: 16px; flex-wrap: wrap; }
+/* Tabloda depo hucresinin altinda cekilmeyi bekleyen bina odulu */
+.bp-reward-pool { display: block; margin-top: 2px; font-size: 11px; color: var(--text-3); white-space: nowrap; }
 .bp-econ-select {
     padding: 6px; max-width: 260px;
     background: var(--ink-850); color: var(--gold);

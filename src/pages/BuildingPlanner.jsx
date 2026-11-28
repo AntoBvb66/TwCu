@@ -58,7 +58,8 @@ function formatClock(seconds, t) {
 
 const BuildingPlanner = () => {
     const { t } = useTranslation(); // YENİ: Çeviri fonksiyonu
-    bumpStat("sims");
+    // Sayac sayfa acilisinda bir kez artar (govdede olsaydi her render'da artardi).
+    useEffect(() => { bumpStat("sims"); }, []);
     // Tablo sütunları çeviriden dinamik olarak oluşturuluyor
     const getColumns = () => [
         t('buildingPlanner.columns.order'), t('buildingPlanner.columns.expectedWait'), t('buildingPlanner.columns.building'),
@@ -78,6 +79,23 @@ const BuildingPlanner = () => {
     const [feedUnlimited, setFeedUnlimited] = useState(() => storage.get('bp_feed_inf', false));
     const [troopShare, setTroopShare] = useState(() => storage.get('bp_troop_share', 0));
     const [troopProfile, setTroopProfile] = useState(() => storage.get('bp_troop_profile', 'off'));
+    // Istege bagli iki bonus (ikisi de varsayilan kapali); tablo ve optimizasyon
+    // ayni ayarla hesaplar:
+    //   - insaatin son 3 dakikasi oyunda ucretsiz bitirilebilir
+    //   - ilk koyde her yeni bina seviyesi hammadde odulu verir
+    const [freeFinish, setFreeFinish] = useState(() => storage.get('bp_free_finish', false));
+    const [buildingRewards, setBuildingRewards] = useState(() => storage.get('bp_rewards', false));
+    // Asker/besleme moduna gecerken kendiligimizden actigimiz ayarlar ve onceki
+    // degerleri: { troopShare: 0 } / { feedUnlimited: false }. Moddan cikilinca
+    // geri alinir; kullanici ayari elle degistirirse kayit silinir (artik onun secimi).
+    const autoEcon = useRef(storage.get('bp_auto_econ', {}));
+    const setAutoEcon = (next) => { autoEcon.current = next; storage.set('bp_auto_econ', next); };
+    const forgetAuto = (key) => {
+        if (!(key in autoEcon.current)) return;
+        const next = { ...autoEcon.current };
+        delete next[key];
+        setAutoEcon(next);
+    };
 
     const defaultLevels = getDefaultStartLevels();
     const [startLevels, setStartLevels] = useState(() => storage.get('bp_levels', defaultLevels));
@@ -139,11 +157,13 @@ const BuildingPlanner = () => {
         storage.set('bp_feed_inf', feedUnlimited);
         storage.set('bp_troop_share', troopShare);
         storage.set('bp_troop_profile', troopProfile);
+        storage.set('bp_free_finish', freeFinish);
+        storage.set('bp_rewards', buildingRewards);
         storage.set('bp_custom_goal', customGoal);
         storage.set('bp_bot_name', botName);
         storage.set('bp_bot_return', botReturn);
     }, [worldSpeed, mineSpeed, startLevels, queue, visibleCols, includeStartLevels, amName, optimizeMode,
-        feed, feedUnlimited, troopShare, troopProfile, customGoal, botName, botReturn]);
+        feed, feedUnlimited, troopShare, troopProfile, freeFinish, buildingRewards, customGoal, botName, botReturn]);
 
     const handleLevelChange = (key, val) => {
         let parsed = parseInt(val) || 0;
@@ -171,8 +191,10 @@ const BuildingPlanner = () => {
     const econSettings = useMemo(() => ({
         feed: feed > 0 ? { w: feed, c: feed, i: feed } : null,
         feedUnlimited,
-        troops: troopShare > 0 ? { share: troopShare, profile: troopProfile } : null
-    }), [feed, feedUnlimited, troopShare, troopProfile]);
+        troops: troopShare > 0 ? { share: troopShare, profile: troopProfile } : null,
+        freeFinish,
+        buildingRewards
+    }), [feed, feedUnlimited, troopShare, troopProfile, freeFinish, buildingRewards]);
 
     const toggleColumn = (idx) => { setVisibleCols(prev => ({ ...prev, [idx]: !prev[idx] })); };
     const changeQueueItem = (index, newId) => { const newQ = [...queue]; newQ[index] = newId; setQueue(newQ); };
@@ -257,16 +279,48 @@ const BuildingPlanner = () => {
         });
     }, [worldSpeed, mineSpeed, econSettings, startLevels, queue, t]);
 
+    // Bina odulleri: kuyrukta kazanilan toplam ve kuyruk sonunda cekilmemis kalan.
+    const rewardTotals = useMemo(() => {
+        if (!buildingRewards || simulationRows.length === 0) return null;
+        const earned = { w: 0, c: 0, i: 0 };
+        simulationRows.forEach(row => { earned.w += row.rewardW; earned.c += row.rewardC; earned.i += row.rewardI; });
+        const last = simulationRows[simulationRows.length - 1];
+        return {
+            earned,
+            pending: { w: Math.floor(last.poolAfterW), c: Math.floor(last.poolAfterC), i: Math.floor(last.poolAfterI) }
+        };
+    }, [buildingRewards, simulationRows]);
+
     // Secili hedef degisince onceki hesabin sonucu artik gecerli degil. Asker
     // modu asker uretimi, beslemeli koy modu besleme olmadan anlamsiz; ayar
     // kapaliysa varsayilanla acilir (ayarlar gorunur oldugu icin kullanici degistirebilir).
+    // Bizim actigimiz ayar o moddan cikilinca eski degerine doner; yoksa asker
+    // payi ya da sinirsiz besleme akademi/hammadde gibi modlarda da acik kalirdi.
     const changeOptimizeMode = (mode) => {
         if (optimizing || mode === optimizeMode) return;
+        const auto = { ...autoEcon.current };
+
+        if (optimizeMode === 'military' && 'troopShare' in auto) {
+            setTroopShare(auto.troopShare);
+            delete auto.troopShare;
+        }
+        if (optimizeMode === 'feed' && 'feedUnlimited' in auto) {
+            setFeedUnlimited(auto.feedUnlimited);
+            delete auto.feedUnlimited;
+        }
+        if (mode === 'military' && !(troopShare > 0)) {
+            auto.troopShare = troopShare;
+            setTroopShare(DEFAULT_TROOP_SHARE);
+        }
+        if (mode === 'feed' && !(feed > 0) && !feedUnlimited) {
+            auto.feedUnlimited = false;
+            setFeedUnlimited(true);
+        }
+
+        setAutoEcon(auto);
         setOptimizeMode(mode);
         setOptimizeResult(null);
         setOptimizeError(null);
-        if (mode === 'military' && !(troopShare > 0)) setTroopShare(DEFAULT_TROOP_SHARE);
-        if (mode === 'feed' && !(feed > 0) && !feedUnlimited) setFeedUnlimited(true);
     };
 
     // Ozel hedefte baslangic seviyelerini asan en az bir hedef olmali.
@@ -563,19 +617,36 @@ const BuildingPlanner = () => {
                         <input type="number" value={feed} step="500" min="0" disabled={feedUnlimited}
                             onChange={e => setFeed(Math.max(0, parseInt(e.target.value) || 0))} />
                         <label className="bp-econ-check" title={t('buildingPlanner.econ.feedUnlimitedHint')}>
-                            <input type="checkbox" checked={feedUnlimited} onChange={e => setFeedUnlimited(e.target.checked)} />
+                            <input type="checkbox" checked={feedUnlimited}
+                                onChange={e => { forgetAuto('feedUnlimited'); setFeedUnlimited(e.target.checked); }} />
                             {t('buildingPlanner.econ.feedUnlimited')}
                         </label>
                     </div>
                     <div title={t('buildingPlanner.econ.troopsHint')}>
                         {t('buildingPlanner.econ.troops')}
                         <input type="number" value={troopShare} step="5" min="0" max="90"
-                            onChange={e => setTroopShare(Math.min(90, Math.max(0, parseInt(e.target.value) || 0)))} />
+                            onChange={e => { forgetAuto('troopShare'); setTroopShare(Math.min(90, Math.max(0, parseInt(e.target.value) || 0))); }} />
                         <select className="bp-econ-select" value={troopProfile} disabled={!(troopShare > 0)}
                             onChange={e => setTroopProfile(e.target.value)}>
                             <option value="off">{t('buildingPlanner.econ.profileOff')}</option>
                             <option value="def">{t('buildingPlanner.econ.profileDef')}</option>
                         </select>
+                    </div>
+                    <div className="bp-econ-bonus">
+                        <label className="bp-econ-check" title={t('buildingPlanner.econ.freeFinishHint', {
+                            defaultValue: 'The last 3 minutes of a construction can be finished instantly for free in the game. When enabled, every build counts 3 minutes shorter; builds under 3 minutes finish instantly.'
+                        })}>
+                            <input type="checkbox" checked={freeFinish} disabled={optimizing}
+                                onChange={e => { setFreeFinish(e.target.checked); setOptimizeResult(null); }} />
+                            {t('buildingPlanner.econ.freeFinish', { defaultValue: 'Free finish (last 3 min)' })}
+                        </label>
+                        <label className="bp-econ-check" title={t('buildingPlanner.econ.rewardsHint', {
+                            defaultValue: 'Rewards system of the first village: every new building level built in the queue grants 10% of its cost as a reward (at least 150 wood / 150 clay / 100 iron, at most 2000 of each). Rewards pile up in a separate pool, never overflow the warehouse and are claimed as needed. Starting levels grant nothing.'
+                        })}>
+                            <input type="checkbox" checked={buildingRewards} disabled={optimizing}
+                                onChange={e => { setBuildingRewards(e.target.checked); setOptimizeResult(null); }} />
+                            {t('buildingPlanner.econ.rewards', { defaultValue: 'Building rewards' })}
+                        </label>
                     </div>
                 </div>
 
@@ -875,12 +946,26 @@ const BuildingPlanner = () => {
                                     <b>{armyText(lastRow.armyByFacility, troopProfile, t) || '0'}</b>
                                     {' '}({Math.round(lastRow.army).toLocaleString()} {t('buildingPlanner.columns.pop')})
                                 </div>
-                                {lastRow.troopBudget > 0 && lastRow.troopSpent < lastRow.troopBudget * 0.95 && (
+                                {/* Eko + Asker modunun kendi plani %85-90 kullanir; uyari yalniz belirgin kayipta cikar. */}
+                                {lastRow.troopBudget > 0 && lastRow.troopSpent < lastRow.troopBudget * 0.8 && (
                                     <div className="bp-analysis-army-idle">
                                         {t('buildingPlanner.analysis.armyIdle').replace('{{pct}}',
                                             Math.round(100 * (1 - lastRow.troopSpent / lastRow.troopBudget)))}
                                     </div>
                                 )}
+                            </div>
+                        )}
+
+                        {rewardTotals && (
+                            <div className="bp-analysis-army">
+                                {t('buildingPlanner.analysis.rewardsEarned', { defaultValue: '🎁 Building rewards earned:' })}{' '}
+                                <span className="bp-wood">{rewardTotals.earned.w.toLocaleString()}</span>
+                                {' / '}<span className="bp-clay">{rewardTotals.earned.c.toLocaleString()}</span>
+                                {' / '}<span className="bp-iron">{rewardTotals.earned.i.toLocaleString()}</span>
+                                {' — '}{t('buildingPlanner.analysis.rewardsPending', { defaultValue: 'still unclaimed:' })}{' '}
+                                <span className="bp-wood">{rewardTotals.pending.w.toLocaleString()}</span>
+                                {' / '}<span className="bp-clay">{rewardTotals.pending.c.toLocaleString()}</span>
+                                {' / '}<span className="bp-iron">{rewardTotals.pending.i.toLocaleString()}</span>
                             </div>
                         )}
 
@@ -997,7 +1082,18 @@ const BuildingPlanner = () => {
                                         <span className={row.waitI > 0 ? 'bp-error' : 'bp-ok'}>{formatClock(row.waitI, t)}</span>
                                     </td>
                                 )}
-                                {visibleCols[10] && <td><span className="bp-wood">{row.storedW}</span> / <span className="bp-clay">{row.storedC}</span> / <span className="bp-iron">{row.storedI}</span></td>}
+                                {visibleCols[10] && (
+                                    <td>
+                                        <span className="bp-wood">{row.storedW}</span> / <span className="bp-clay">{row.storedC}</span> / <span className="bp-iron">{row.storedI}</span>
+                                        {/* Depo maliyete yetmiyor gorunse de bekleyen odul farki kapatir. */}
+                                        {buildingRewards && (row.poolW > 0 || row.poolC > 0 || row.poolI > 0) && (
+                                            <span className="bp-reward-pool"
+                                                title={t('buildingPlanner.analysis.rewardsPending', { defaultValue: 'still unclaimed:' })}>
+                                                🎁 {row.poolW} / {row.poolC} / {row.poolI}
+                                            </span>
+                                        )}
+                                    </td>
+                                )}
                                 {visibleCols[11] && <td>{Math.round(row.rateW*3600)} / {Math.round(row.rateC*3600)} / {Math.round(row.rateI*3600)}</td>}
                                 {visibleCols[12] && <td><span className="bp-ok">{row.availPop}</span> / {row.farmLimit}</td>}
                                 {visibleCols[13] && <td><span className="bp-ok">{row.availWare}</span> / {row.wareCap}</td>}

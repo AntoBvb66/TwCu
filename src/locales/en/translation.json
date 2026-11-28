@@ -181,8 +181,10 @@
       "waitingSuffix": "for resources.",
       "missing": "Missing amounts",
       "perfect": "🎉 Great! There is no resource waiting time in this queue. Constructions will continue uninterrupted.",
+      "rewardsEarned": "🎁 Building rewards earned:",
+      "rewardsPending": "still unclaimed:",
       "army": "⚔️ Troops at the end of the queue:",
-      "armyIdle": "⚠️ {{pct}}% of the troop share was wasted: Barracks/Stable could not keep up or the Farm was full. Build them earlier or use the Eco + Troops mode."
+      "armyIdle": "⚠️ {{pct}}% of the troop share could not be spent (it stayed for construction): Barracks/Stable could not keep up. Build them earlier or use the Eco + Troops mode."
     },
     "summary": {
       "title": "Queue Summary (Click Buildings to Add)",
@@ -250,7 +252,7 @@
       "modeFull": "All Buildings",
       "modeRes": "Resources 30/30/30",
       "descAcademy": "Calculates the build order that reaches the academy (first noble) in the shortest time, based on your world speed, resource production factor and current building levels. It balances mine, warehouse and farm investments on its own.",
-      "descFull": "Calculates the build order that takes every building in the village (church and watchtower excluded) to its maximum level in the shortest time. It balances the pit, warehouse and farm investments by itself.",
+      "descFull": "Calculates the build order that takes every building in the village (church and watchtower excluded; Academy level 1) to its maximum level in the shortest time. It balances the pit, warehouse and farm investments by itself.",
       "descRes": "Calculates the build order that takes the timber camp, clay pit and iron mine to level 30 in the shortest time. It adds the required headquarters, warehouse and farm levels by itself.",
       "button": "⚡ Calculate Queue",
       "calculating": "Calculating... step",
@@ -267,7 +269,7 @@
       "modeNoble": "First Noble",
       "descNoble": "Besides the academy, it also waits until the first noble's cost is ready (1 gold coin + the nobleman: 68,000 wood, 80,000 clay, 75,000 iron in total; needs Warehouse 20). It builds more pits than the Academy mode, because these resources still have to pile up after the academy is done.",
       "modeMilitary": "Eco + Troops",
-      "descMilitary": "Takes the pits to 30 and Barracks/Stable/Smithy to their maximum while {{share}}% of the income goes to troops from start to finish. Every hour troop production stands still counts as badly as an hour of construction delay, so Barracks, Stable and Farm grow together with the income and neither queue ever sits idle.",
+      "descMilitary": "Takes the pits and the Farm to 30 and Barracks/Stable to their maximum while {{share}}% of each resource is set aside for troops. Resources set aside but not spent (Barracks/Stable could not keep up, or iron ran short) are added to the total time as a penalty. The penalty is measured by resource amount, so the plan grows the pits first and the Barracks and Stable as income grows. Nothing is deducted while the Farm is full.",
       "modeFeed": "Fed Village",
       "descFeed": "Assumes resources arrive from other villages (incoming resources setting; unlimited if empty) and finishes every building as fast as possible. Headquarters, Warehouse and Farm come first, the pits last: a template for villages you grow quickly by feeding them.",
       "modeCustom": "Custom Target",
@@ -289,8 +291,12 @@
       "feedHint": "Wood, clay and iron sent to this village from other villages every hour (each). The table and the queue calculator add it to the income.",
       "feedUnlimited": "Unlimited",
       "feedUnlimitedHint": "Never waits for resources; only the warehouse and farm limits still apply.",
+      "freeFinish": "Free finish (last 3 min)",
+      "freeFinishHint": "The last 3 minutes of a construction can be finished instantly for free in the game. When enabled, every build counts 3 minutes shorter; builds under 3 minutes finish instantly.",
+      "rewards": "Building rewards",
+      "rewardsHint": "Rewards system of the first village: every new building level built in the queue grants 10% of its cost as a reward (at least 150 wood / 150 clay / 100 iron, at most 2000 of each). Rewards pile up in a separate pool, never overflow the warehouse and are claimed as needed. Starting levels grant nothing.",
       "troops": "Troop production (% of income):",
-      "troopsHint": "This share of the income goes to troops from start to finish (0 = off). Less income is left for buildings, and the troops take up farm space.",
+      "troopsHint": "This share of each resource is set aside for troops (0 = off). Whatever the Barracks/Stable/Workshop can spend goes to troops, the rest stays for construction. Troops take up farm space; nothing is deducted while the farm is full.",
       "profileOff": "Offense (axeman + light cavalry + ram)",
       "profileDef": "Defense (spear fighter + swordsman + heavy cavalry)"
     },

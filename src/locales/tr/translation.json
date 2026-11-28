@@ -181,8 +181,10 @@
       "waitingSuffix": "bekleniyor.",
       "missing": "Eksik miktarlar",
       "perfect": "🎉 Harika! Bu kuyrukta hiçbir hammadde bekleme süresi yok. İnşaatlar kesintisiz devam edecek.",
+      "rewardsEarned": "🎁 Kazanılan bina ödülü:",
+      "rewardsPending": "çekilmeyi bekleyen:",
       "army": "⚔️ Kuyruk sonunda asker:",
-      "armyIdle": "⚠️ Asker payının %{{pct}} kadarı boşa gitti: Kışla/Ahır yetişmedi ya da Çiftlik doldu. Bu binaları erkene alın ya da Eko + Asker modunu kullanın."
+      "armyIdle": "⚠️ Asker payının %{{pct}} kadarı harcanamadı (inşaata kaldı): Kışla/Ahır yetişmedi. Bu binaları erkene alın ya da Eko + Asker modunu kullanın."
     },
     "summary": {
       "title": "Kuyruk Özeti (Binaları Tıklayarak Ekle)",
@@ -250,7 +252,7 @@
       "modeFull": "Tüm Binalar",
       "modeRes": "Hammadde 30/30/30",
       "descAcademy": "Girdiğiniz dünya hızı, üretim faktörü ve mevcut bina seviyelerine göre akademiye (ilk soylu) en kısa sürede ulaştıran inşaat sırasını hesaplar. Ocak, depo ve çiftlik yatırımlarını kendisi dengeler.",
-      "descFull": "Köydeki bütün binaları (kilise ve gözetleme kulesi hariç) en kısa sürede maksimum seviyeye çıkaran inşaat sırasını hesaplar. Ocak, depo ve çiftlik yatırımlarını kendisi dengeler.",
+      "descFull": "Köydeki bütün binaları (kilise ve gözetleme kulesi hariç; Akademi 1 seviye) en kısa sürede maksimum seviyeye çıkaran inşaat sırasını hesaplar. Ocak, depo ve çiftlik yatırımlarını kendisi dengeler.",
       "descRes": "Odun, kil ve demir ocaklarını en kısa sürede 30. seviyeye çıkaran inşaat sırasını hesaplar. Gereken ana bina, depo ve çiftlik seviyelerini kendisi ekler.",
       "button": "⚡ Kuyruğu Hesapla",
       "calculating": "Hesaplanıyor... adım",
@@ -267,7 +269,7 @@
       "modeNoble": "İlk Soylu",
       "descNoble": "Akademiye ek olarak ilk soylunun masrafı da (1 altın para + soylu birimi: toplam 68.000 odun, 80.000 kil, 75.000 demir; Depo 20 gerekir) hazır olana kadarki en kısa yolu hesaplar. Akademi bittikten sonra bu hammaddenin birikmesi gerektiği için Akademi modundan daha fazla ocak kurar.",
       "modeMilitary": "Eko + Asker",
-      "descMilitary": "Ocakları 30'a, Kışla/Ahır/Demirci'yi en üst seviyeye çıkarırken gelirin %{{share}} payı baştan sona askere gider. Asker üretiminin durduğu her saat inşaatın bir saat gecikmesi kadar kötü sayılır; bu yüzden Kışla, Ahır ve Çiftlik gelirle birlikte büyür, iki kuyruk da hiç boş kalmaz.",
+      "descMilitary": "Ocakları ve Çiftliği 30'a, Kışla/Ahır'ı en üst seviyeye çıkarırken her hammaddenin %{{share}} payı askere ayrılır. Askere ayrılıp harcanamayan hammadde (Kışla/Ahır yetişmediyse ya da demir yetmediyse) toplam süreye ceza olarak eklenir. Ceza hammadde miktarıyla ölçülür: plan önce ocakları, gelir büyüdükçe Kışla ve Ahırı büyütür. Çiftlik dolunca pay kesilmez.",
       "modeFeed": "Beslemeli Köy",
       "descFeed": "Hammaddenin başka köylerden geldiğini varsayar (besleme ayarı; boşsa sınırsız) ve tüm binaları en kısa sürede bitirir. Ana Bina, Depo ve Çiftlik öne alınır, ocaklar sona kalır: dışarıdan beslenip hızla büyütülecek köyler için şablon.",
       "modeCustom": "Özel Hedef",
@@ -289,8 +291,12 @@
       "feedHint": "Başka köylerden bu köye saatte gelen odun, kil ve demir (her biri için). Tablo ve kuyruk hesaplayıcı bunu gelire ekler.",
       "feedUnlimited": "Sınırsız",
       "feedUnlimitedHint": "Hammadde hiç beklenmez; yalnızca depo ve çiftlik sınırı geçerli kalır.",
+      "freeFinish": "3 dk ücretsiz bitirme",
+      "freeFinishHint": "İnşaatın son 3 dakikası oyunda ücretsiz olarak anında bitirilebilir. Açıkken her inşaat 3 dakika kısa sayılır; 3 dakikadan kısa inşaatlar anında biter.",
+      "rewards": "Bina ödül sistemi",
+      "rewardsHint": "İlk köydeki Ödüller sistemi: kuyrukta inşa edilen her yeni bina seviyesi, maliyetinin %10'u kadar ödül verir (en az 150 odun / 150 kil / 100 demir, her birinden en çok 2000). Ödüller ayrı bir havuzda birikir, depoyu taşırmaz ve ihtiyaç oldukça çekilir. Başlangıç seviyeleri ödül vermez.",
       "troops": "Asker üretimi (gelirin %):",
-      "troopsHint": "Gelirin bu payı baştan sona askere gider (0 = kapalı). İnşaata kalan gelir azalır, askerin nüfusu çiftlikte yer kaplar.",
+      "troopsHint": "Her hammaddenin bu payı askere ayrılır (0 = kapalı). Kışla/Ahır/Atölye'nin harcayabildiği kadarı askere gider, kalanı inşaata kalır. Askerin nüfusu çiftlikte yer kaplar; çiftlik dolunca pay kesilmez.",
       "profileOff": "Saldırı (baltacı + hafif atlı + şahmerdan)",
       "profileDef": "Savunma (mızrakçı + kılıç ustası + ağır atlı)"
     },

@@ -105,7 +105,8 @@ const dictionary = {
     'demirci': 'smithy', 'smithy': 'smithy', 'herrería': 'smithy', 'ferreiro': 'smithy',
     'heykel': 'statue', 'statue': 'statue', 'estatua': 'statue', 'estátua': 'statue',
     'pazar': 'market', 'market': 'market', 'mercado': 'market',
-    'sur': 'wall', 'wall': 'wall', 'muralla': 'wall', 'muralha': 'wall'
+    'sur': 'wall', 'wall': 'wall', 'muralla': 'wall', 'muralha': 'wall',
+    'gizli depo': 'hiding', 'hiding place': 'hiding', 'escondrijo': 'hiding', 'escondite': 'hiding', 'esconderijo': 'hiding'
 };
 
 function timeToSeconds(t) {
@@ -149,11 +150,13 @@ function getDefaultStartLevels() {
 }
 
 // Sifirdan baslangic seviyelerine cikarken hangi binanin once yapilacagi.
-// Once nufus/depo/hammadde altyapisi, sonra on kosul zincirine gore digerleri
+// Once depo/nufus/hammadde altyapisi, sonra on kosul zincirine gore digerleri
 // (kisla ana binayi, demirci kislayi, akademi de demirciyi bekler). Bu sira
 // sayesinde uretilen kuyruk oyunda da adim adim uygulanabilir olur.
+// Depo en basta: yuksek ciftlik seviyelerinin maliyeti depo 0'in tavanina
+// (1000) sigmaz; depo seviyeleri ise bir onceki depoya her zaman sigar.
 const STARTUP_ORDER = [
-    'farm', 'ware', 'wood', 'clay', 'iron',
+    'ware', 'farm', 'wood', 'clay', 'iron',
     'hq', 'rally', 'barracks', 'smithy', 'market',
     'statue', 'hiding', 'wall', 'stable', 'workshop',
     'first_church', 'church', 'watchtower', 'academy'

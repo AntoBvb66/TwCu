@@ -5,16 +5,24 @@
 // Iki asama var:
 //
 // 1) Isin aramasi (beam search): her derinlikte (kuyruktaki bina sayisi) en umut
-//    vadeden durumlari tutar. Skor f = gecen sure + h(kalan)
+//    vadeden durumlari tutar. Siralama skoru f = gecen sure + h(kalan)
 //      h = max(kalan zorunlu insa suresi, kalan hammadde ihtiyaci / anlik gelir)
-//    Insaat ile hammadde toplama es zamanli oldugu icin ikisinin buyugu alt
-//    sinirdir. Ocak yukseltmek anlik olarak sure kaybettirir ama geliri arttirip
-//    h'yi dusurdugu icin arama ocak/depo/ciftlik yatirimini kendisi dengeler.
+//    Ocak yukseltmek anlik olarak sure kaybettirir ama geliri arttirip h'yi
+//    dusurdugu icin arama ocak/depo/ciftlik yatirimini kendisi dengeler.
+//    h mevcut ana bina ve ocaklarla hesaplandigi icin kalan sureyi fazla tahmin
+//    eder; bu yuzden yalnizca siralamada kullanilir. Dal kesme karari gercek alt
+//    sinirla (lowerBound: tavandaki ana bina ve ocaklarla) verilir, yoksa daha
+//    cok yatirim yapip toplamda kisa suren dallar yanlislikla elenirdi.
 //
 // 2) Cilalama (yerel arama): bulunan kuyrukta adimlari ileri/geri tasir, gereksiz
 //    adimlari siler, yardimci seviyeler (ana bina/depo/ciftlik/ocak) ekler ve
 //    toplam sureyi kisaltan her degisikligi tutar. Isin aramasinin dar
 //    penceresinden kacan iyilestirmeleri yakalar (ayni ayarlarda %3-5 daha kisa).
+//
+// Istege bagli iki bonus ayar (3 dk ucretsiz bitirme, bina odulleri) fizigi
+// degistirir; arama o fizikle yapilir. Bonus acikken sonuc, bonusun kapali
+// halinde bulunan kuyruktan hicbir zaman kotu olmasin diye kapali hal de cozulur
+// ve kuyrugu yeni fizikle yeniden isletilip aday yapilir (bkz. optimizeQueue).
 //
 // Hedefler (OPTIMIZER_PRESETS):
 //   academy  -> akademi 1 (ilk soylu icin bina zinciri)
@@ -28,9 +36,9 @@
 
 import { db } from './twBuildingData';
 import {
-    BKEYS, NB, LEVEL, WARE, FARM, HQ_MOD,
+    BKEYS, BIDX, NB, LEVEL, WARE, FARM,
     I_HQ, I_WOOD, I_CLAY, I_IRON, I_FARM, I_WARE,
-    makeSimContext, makeState, stepBuild, economy, waitFor, grow, finalRoom
+    makeSimContext, makeState, stepBuild, buildSeconds, economy, payAndBuild, finalRoom, endLevels
 } from './villageSim';
 
 // --- HEDEFLER -------------------------------------------------------------
@@ -76,14 +84,22 @@ const WORLD_SPECIFIC = ['first_church', 'church', 'watchtower'];
 
 const FULL_GOAL = {};
 for (const key in db) if (!WORLD_SPECIFIC.includes(key)) FULL_GOAL[key] = db[key].max;
+// Akademi 2 ve 3 yalnizca paket sistemli dunyalarda ise yarar; altin parali
+// dunyada (ilk soylu modunun da varsaydigi) tek seviye yeter. 2-3. seviyeler
+// 90.000/150.000/60.000 hammadde ve saatlerce insaat ekledigi icin hedefe girmez;
+// isteyen Ozel Hedef'ten 3 verebilir.
+FULL_GOAL.academy = 1;
 export { FULL_GOAL };
 
 // Asker koyu: ocaklar ve ciftlik tam, uretim binalari en ustte. Saldiri koyu
 // kocbasi icin atolye, savunma koyu sur ister. Ana bina ve depo yardimci olarak
 // serbest; ahir icin gereken ana bina 10 on kosul olarak kendiliginden eklenir.
+// Demirci yalnizca birliklerin istedigi kadar: saldirida atolye icin 10,
+// savunmada agir atli icin 15. Demirci 20 akademinin on kosulu; akademi hedefte
+// olmadigi icin zorlanmaz.
 export const MILITARY_GOALS = {
-    off: { wood: 30, clay: 30, iron: 30, farm: 30, barracks: 25, stable: 20, workshop: 5, smithy: 20 },
-    def: { wood: 30, clay: 30, iron: 30, farm: 30, barracks: 25, stable: 20, smithy: 20, wall: 20 }
+    off: { wood: 30, clay: 30, iron: 30, farm: 30, barracks: 25, stable: 20, workshop: 5, smithy: 10 },
+    def: { wood: 30, clay: 30, iron: 30, farm: 30, barracks: 25, stable: 20, smithy: 15, wall: 20 }
 };
 
 // Asker modunda ayar yoksa kullanilacak pay (gelirin yuzdesi).
@@ -93,6 +109,13 @@ export const DEFAULT_TROOP_SHARE = 30;
 // kisaltir, depo maliyet tavanini, ciftlik nufus tavanini acar, ocaklar geliri
 // arttirir. Ozel hedefte ve asker modunda bunlar her zaman serbesttir.
 const HELPER_CAPS = { hq: 30, ware: 30, farm: 30, wood: 30, clay: 30, iron: 30 };
+
+// Bina odulleri acikken odulu maliyetinden fazla olan ucuz seviyeler: hedefte
+// olmasalar da aramaya acilir, kazandiriyorsa plana girerler. Odul her hammadde
+// icin en az 150/150/100 oldugundan gizli depo 1-5, sur 1-3, pazar 1-2 ve ictima
+// meydani toplamda arti verir; kisla 1 kendi basina eksidedir ama surun on kosulu.
+// (Ocak, ciftlik, depo ve ana binanin ilk seviyeleri de artidadir; onlar zaten acik.)
+const REWARD_CAPS = { hiding: 5, wall: 3, barracks: 1, market: 2, rally: 1 };
 
 // Her hedefin arama uzayi farkli derinlikte oldugu icin isin genisligi de ayri.
 // 300+ seviyelik derin aramalarda genislik kisik tutulmazsa tarayicida dakikalar surer.
@@ -131,7 +154,9 @@ function hasFeed(feed) {
 // --- PLAN --------------------------------------------------------------------
 // Hedef, tavanlar ve bitis kosulu tek nesnede; arama ve cilalama bunu okur.
 
-function resolvePlan(mode, preset, opts, start, ctx) {
+// capLimit (bina sirasinda seviyeler) verilirse tavanlar ona kadar indirilir;
+// optimizeQueue asker yerini bulunan kuyrukla tutarli kilmak icin kullanir.
+function resolvePlan(mode, preset, opts, start, ctx, capLimit) {
     let goal = opts.goal || preset.goal;
     if (!goal && preset.army) goal = MILITARY_GOALS[ctx.troops ? ctx.troops.profile : 'off'] || MILITARY_GOALS.off;
     if (!goal) return null;
@@ -143,36 +168,89 @@ function resolvePlan(mode, preset, opts, start, ctx) {
         for (const key in HELPER_CAPS) caps[key] = Math.max(caps[key] || 0, HELPER_CAPS[key]);
     }
 
+    // Bina odulleri: net kazandiran ucuz seviyeler aramaya acilir. Sinirsiz
+    // beslemede hammadde zaten beklenmedigi icin gerek yok.
+    const rewardOpen = ctx.rewards && !ctx.feedUnlimited;
+    if (rewardOpen) {
+        caps = { ...caps };
+        for (const key in REWARD_CAPS) caps[key] = Math.max(caps[key] || 0, REWARD_CAPS[key]);
+    }
+
     const capArr = new Uint8Array(NB);
+    const goalArr = new Uint8Array(NB);
     const goalList = [];
     for (let b = 0; b < NB; b++) {
         const key = BKEYS[b];
         // Baslangic seviyesi tavandan yuksekse o bina kipirdamaz ama dusmez de.
         capArr[b] = Math.max(start.lv[b], Math.min(LEVEL[b].max, caps[key] || 0));
         const target = Math.min(LEVEL[b].max, goal[key] || 0);
+        goalArr[b] = target;
         if (target > 0) goalList.push([b, target]);
+        if (capLimit) capArr[b] = Math.max(start.lv[b], target, Math.min(capArr[b], capLimit[b]));
     }
 
     const searchIdx = [];
     for (let b = 0; b < NB; b++) if (capArr[b] > start.lv[b]) searchIdx.push(b);
 
     // Cilalamada eklenebilecek yardimci seviyeler (tavan izin verdigi surece).
-    const helperIdx = [I_WOOD, I_CLAY, I_IRON, I_WARE, I_FARM, I_HQ].filter(b => capArr[b] > start.lv[b]);
+    // Odul sistemi acikken odul binalari da: cilalama kazandirani ekler, kazandirmayani siler.
+    const helpers = [I_WOOD, I_CLAY, I_IRON, I_WARE, I_FARM, I_HQ];
+    if (rewardOpen) {
+        for (const key in REWARD_CAPS) if (!helpers.includes(BIDX[key])) helpers.push(BIDX[key]);
+    }
+    const helperIdx = helpers.filter(b => capArr[b] > start.lv[b]);
 
-    const plan = { mode, goal, goalList, capArr, searchIdx, helperIdx, bank: preset.bank || null, army: !!preset.army };
+    const plan = {
+        mode, goal, goalList, goalArr, capArr, searchIdx, helperIdx,
+        bank: preset.bank || null, army: !!preset.army
+    };
 
     if (plan.bank) {
-        plan.bankW = 0; plan.bankC = 0; plan.bankI = 0;
-        for (const s of plan.bank.steps) { plan.bankW += s.w; plan.bankC += s.c; plan.bankI += s.i; }
+        plan.bankW = 0; plan.bankC = 0; plan.bankI = 0; plan.bankCap = 0;
+        for (const s of plan.bank.steps) {
+            plan.bankW += s.w; plan.bankC += s.c; plan.bankI += s.i;
+            plan.bankCap = Math.max(plan.bankCap, s.w, s.c, s.i);
+        }
     }
+
+    // Gercek alt sinir icin en iyi kosullar: ana bina tavandayken insa sureleri
+    // ve ocaklar tavandayken gelir (asker payi dusulmeden).
+    plan.minSec = buildTable(ctx)[capArr[I_HQ]];
+    plan.maxW = ctx.prod[capArr[I_WOOD]] + ctx.feedW;
+    plan.maxC = ctx.prod[capArr[I_CLAY]] + ctx.feedC;
+    plan.maxI = ctx.prod[capArr[I_IRON]] + ctx.feedI;
 
     return plan;
 }
 
-// Asker modunda iki kuyruk da hic durmamali: insaat kuyrugu ve asker uretimi.
-// Asker uretiminin durdugu (kisla yok, ahir yetismiyor, ciftlik dolu) her saat,
-// insaatin bir saat gecikmesi kadar kotu sayilir. Pay yarim kullaniliyorsa yarim
-// saat. Boylece plan kisla/ahir/ciftligi gelirle birlikte buyutur.
+// Her ana bina seviyesi icin binalarin 0'dan itibaren kumulatif insa suresi
+// (dunya hizi, yuvarlama ve ucretsiz bitirme dahil; fizikle ayni fonksiyon).
+// table[anaBina][bina][seviye]. Baglam basina bir kez hesaplanir.
+function buildTable(ctx) {
+    if (ctx.buildTable) return ctx.buildTable;
+    const table = [];
+    for (let hq = 0; hq <= 30; hq++) {
+        const perBuilding = [];
+        for (let b = 0; b < NB; b++) {
+            const cum = new Float64Array(LEVEL[b].max + 1);
+            for (let lvl = 1; lvl <= LEVEL[b].max; lvl++) {
+                cum[lvl] = cum[lvl - 1] + (buildSeconds(b, lvl, hq, ctx.worldSpeed, ctx.freeFinish) || 0);
+            }
+            perBuilding.push(cum);
+        }
+        table.push(perBuilding);
+    }
+    ctx.buildTable = table;
+    return table;
+}
+
+// Asker modunda iki kuyruk da calismali: insaat kuyrugu ve asker uretimi.
+// Askere ayrilip harcanamayan hammadde (kisla yok, ahir yetismiyor, demir
+// yetmiyor) sureye cevrilip toplama eklenir: "tam koy bu kaybi kac saniyede
+// telafi eder" (villageSim: ctx.troops.ref). Ceza hacimle olculdugu icin erken
+// oyundaki kucuk gelirin bosa gitmesi ucuz, gec oyundaki buyuk gelirin bosa
+// gitmesi pahalidir: plan once ocaklari, gelir buyudukce kisla/ahiri buyutur.
+// Ciftlik doluyken asker basilamaz; pay insaata kalir ve ceza yazilmaz.
 function wastePenalty(st, plan) {
     return plan.army ? st.idle : 0;
 }
@@ -189,21 +267,28 @@ const ECO_T = {};
 
 // Ilk soylu: insaat bitince altin para, sonra soylu birimi icin hammadde birikir.
 // Depo maliyeti tek seferde alamiyorsa ya da ciftlikte soyluya yer yoksa sonsuz.
+// Her odeme insaatlarla ayni hesabi kullanir (payAndBuild, insaat suresi 0):
+// bekleyen bina odulleri de birikime sayilir.
+const BANK_ST = { w: 0, c: 0, i: 0, rw: 0, rc: 0, ri: 0 };
+const BANK_PAY = { wait: 0, w: 0, c: 0, i: 0, rw: 0, rc: 0, ri: 0 };
+
 function bankSeconds(st, plan, ctx) {
     const lv = st.lv;
     const cap = WARE[lv[I_WARE]];
-    if (FARM[lv[I_FARM]] - st.pop < plan.bank.pop) return Infinity;
+    if (FARM[lv[I_FARM]] - st.pop - st.army < plan.bank.pop) return Infinity;
     for (const s of plan.bank.steps) if (s.w > cap || s.c > cap || s.i > cap) return Infinity;
     if (ctx.feedUnlimited) return 0;
 
     const eco = economy(lv, st.pop + plan.bank.pop, st.army, ctx, ECO_T);
-    let w = st.w, c = st.c, i = st.i, t = 0;
+    // Birikim boyunca asker uretimi ilerletilmez; insaata kalan gelir sabit sayilir.
+    eco.tFull = Infinity;
+    let cur = st, t = 0;
     for (const s of plan.bank.steps) {
-        const wait = Math.max(waitFor(w, s.w, eco.w), waitFor(c, s.c, eco.c), waitFor(i, s.i, eco.i));
-        w = grow(w, eco.w, wait, cap) - s.w;
-        c = grow(c, eco.c, wait, cap) - s.c;
-        i = grow(i, eco.i, wait, cap) - s.i;
-        t += wait;
+        const pay = payAndBuild(cur, s.w, s.c, s.i, 0, cap, eco, ctx, BANK_PAY);
+        t += pay.wait;
+        BANK_ST.w = pay.w; BANK_ST.c = pay.c; BANK_ST.i = pay.i;
+        BANK_ST.rw = pay.rw; BANK_ST.rc = pay.rc; BANK_ST.ri = pay.ri;
+        cur = BANK_ST;
     }
     return t;
 }
@@ -218,54 +303,132 @@ function finalScore(st, plan, ctx) {
     return st.time + terminalSeconds(st, plan, ctx) + wastePenalty(st, plan);
 }
 
+// Binalar hazir ama soyluya ciftlikte yer (ya da depoda tavan) yoksa hedefe kac
+// saniyelik ciftlik/depo insaati kaldigi. Bu durumlar "sonsuz" sayilip elenirse
+// arama bir seviye ciftlik basip hedefi tamamlayamaz. Tavan yetmiyorsa sonsuz.
+function bankGapSeconds(st, plan, ctx) {
+    const lv = st.lv;
+
+    let farm = lv[I_FARM];
+    while (FARM[farm] - st.pop - st.army < plan.bank.pop) {
+        if (farm >= plan.capArr[I_FARM]) return Infinity;
+        farm++;
+    }
+    let ware = lv[I_WARE];
+    while (WARE[ware] < plan.bankCap) {
+        if (ware >= plan.capArr[I_WARE]) return Infinity;
+        ware++;
+    }
+    const cum = buildTable(ctx)[lv[I_HQ]];
+    return cum[I_FARM][farm] - cum[I_FARM][lv[I_FARM]] + cum[I_WARE][ware] - cum[I_WARE][lv[I_WARE]];
+}
+
 // --- KALAN IS TAHMINI ------------------------------------------------------------
 // Beam siralamasi hedefe gercekten yaklastiran hamleleri one alsin diye kalan insa
-// suresi ile hammadde toplama suresini birlikte olcer.
+// suresi ile hammadde toplama suresini birlikte olcer. Mevcut ana bina ve mevcut
+// gelirle hesaplanir: gercekci ama iyimser degil, o yuzden dal kesmede kullanilmaz.
 
 function heuristic(st, plan, ctx) {
     const lv = st.lv;
+    const cum = buildTable(ctx)[lv[I_HQ]];
+    const rewards = ctx.rewards;
     let rest = 0, needW = 0, needC = 0, needI = 0;
+    let open = !!plan.bank;
     for (const [b, target] of plan.goalList) {
         const cur = lv[b];
         if (cur >= target) continue;
+        open = true;
         const L = LEVEL[b];
-        rest += L.csec[target] - L.csec[cur];
+        rest += cum[b][target] - cum[b][cur];
         needW += L.cw[target] - L.cw[cur];
         needC += L.cc[target] - L.cc[cur];
         needI += L.ci[target] - L.ci[cur];
+        // Kalan hedef seviyeleri insa edildikce odullerini geri verir.
+        if (rewards) {
+            needW -= L.crewW[target] - L.crewW[cur];
+            needC -= L.crewC[target] - L.crewC[cur];
+            needI -= L.crewI[target] - L.crewI[cur];
+        }
     }
-    rest = rest * HQ_MOD[lv[I_HQ]] / ctx.worldSpeed;
+    if (!open) return 0;
 
     if (plan.bank) { needW += plan.bankW; needC += plan.bankC; needI += plan.bankI; }
 
-    if (rest === 0 && needW === 0 && needC === 0 && needI === 0) return 0;
+    // Asker uretimi aciksa insaata, askerin harcamadigi gelir kalir.
+    const eco = ctx.troops ? economy(lv, st.pop, st.army, ctx, ECO_H) : null;
 
-    // Depodaki hammadde ihtiyactan dusulur; kalani mevcut gelirle toplamak gerekir.
-    // Asker uretimi aciksa insaata gelirin (1 - pay) kadari kalir.
+    // Depodaki hammadde (ve bekleyen odul) ihtiyactan dusulur; kalani mevcut
+    // gelirle toplamak gerekir.
     let resTime = 0;
     if (!ctx.feedUnlimited) {
-        const keep = ctx.troops ? 1 - ctx.troops.share : 1;
-        const pw = (ctx.prod[lv[I_WOOD]] + ctx.feedW) * keep;
-        const pc = (ctx.prod[lv[I_CLAY]] + ctx.feedC) * keep;
-        const pi = (ctx.prod[lv[I_IRON]] + ctx.feedI) * keep;
-        resTime = Math.max(0, (needW - st.w) / pw, (needC - st.c) / pc, (needI - st.i) / pi);
+        const pw = eco ? eco.w : ctx.prod[lv[I_WOOD]] + ctx.feedW;
+        const pc = eco ? eco.c : ctx.prod[lv[I_CLAY]] + ctx.feedC;
+        const pi = eco ? eco.i : ctx.prod[lv[I_IRON]] + ctx.feedI;
+        let haveW = st.w, haveC = st.c, haveI = st.i;
+        if (rewards) { haveW += st.rw; haveC += st.rc; haveI += st.ri; }
+        resTime = Math.max(0, (needW - haveW) / pw, (needC - haveC) / pc, (needI - haveI) / pi);
     }
 
     // Insaat ve toplama es zamanli: surelerin buyugu belirleyici.
     let h = Math.max(rest, resTime);
 
-    // Asker modunda uretim su an duruyorsa (kisla yok, ahir yetismiyor, ciftlik
-    // dolu) bu hal kalan sure boyunca da surecekmis gibi sayilir. Aramanin
-    // kislayi/ciftligi ancak cezasi birikince degil, onceden gormesi icin.
-    if (plan.army) {
-        const eco = economy(lv, st.pop, st.army, ctx, ECO_H);
-        const idleFrac = eco.budget > 0 ? 1 - eco.spend / eco.budget : 1;
-        h += idleFrac * h;
+    // Asker modunda payin su an bosa giden kismi (kisla yok, ahir yetismiyor,
+    // demir yetmiyor) kalan sure boyunca da bosa gidecekmis gibi sayilir. Aramanin
+    // kislayi/ahiri ancak cezasi birikince degil, onceden gormesi icin.
+    if (plan.army && eco && eco.budget > 0) {
+        h += h * (eco.budget - eco.spend) / ctx.troops.ref;
     }
     return h;
 }
 
 const ECO_H = {};
+
+// Kalan surenin gercek alt siniri: hicbir kuyruk hedefe bundan once varamaz.
+// Kalan hedef seviyeleri sirayla insa edilmek zorunda; en iyi halde ana bina
+// tavandadir. Kalan hedef maliyeti (ve ilk soylunun birikimi) depodakinin
+// uzerine toplanmak zorunda; en iyi halde ocaklar tavandadir ve askere hic pay
+// gitmez. Ikisi es zamanli yurudugu icin buyugu alinir.
+// Bina odulleri acikken eldeki hammadde en iyimser haliyle sayilir: bekleyen
+// odul havuzu, kalan hedef seviyelerinin butun odulleri ve hedefte olmayan ama
+// aramaya acik seviyelerin o hammaddede getirebilecegi en fazla net kazanc
+// (odul - maliyet, eksi ise 0). Boylece sinir gercek sureyi hicbir zaman asmaz.
+function lowerBound(st, plan, ctx) {
+    const lv = st.lv;
+    const cum = plan.minSec;
+    const rewards = ctx.rewards;
+    let rest = 0, needW = 0, needC = 0, needI = 0;
+    for (const [b, target] of plan.goalList) {
+        const cur = lv[b];
+        if (cur >= target) continue;
+        const L = LEVEL[b];
+        rest += cum[b][target] - cum[b][cur];
+        needW += L.cw[target] - L.cw[cur];
+        needC += L.cc[target] - L.cc[cur];
+        needI += L.ci[target] - L.ci[cur];
+        if (rewards) {
+            needW -= L.crewW[target] - L.crewW[cur];
+            needC -= L.crewC[target] - L.crewC[cur];
+            needI -= L.crewI[target] - L.crewI[cur];
+        }
+    }
+    if (ctx.feedUnlimited) return rest;
+    if (plan.bank) { needW += plan.bankW; needC += plan.bankC; needI += plan.bankI; }
+
+    let haveW = st.w, haveC = st.c, haveI = st.i;
+    if (rewards) {
+        haveW += st.rw; haveC += st.rc; haveI += st.ri;
+        for (const b of plan.searchIdx) {
+            const from = lv[b] > plan.goalArr[b] ? lv[b] : plan.goalArr[b];
+            const to = plan.capArr[b];
+            if (to <= from) continue;
+            const L = LEVEL[b];
+            haveW += L.cposW[to] - L.cposW[from];
+            haveC += L.cposC[to] - L.cposC[from];
+            haveI += L.cposI[to] - L.cposI[from];
+        }
+    }
+    return Math.max(rest, (needW - haveW) / plan.maxW, (needC - haveC) / plan.maxC, (needI - haveI) / plan.maxI);
+}
 
 function levelKey(lv, idx) {
     let s = '';
@@ -427,6 +590,8 @@ async function polish(queue, start, plan, ctx, deep, onProgress) {
  * @param {object}   [opts.feed]         baska koylerden saatlik gelen hammadde {w, c, i}
  * @param {boolean}  [opts.feedUnlimited] hammadde hic beklenmesin
  * @param {object}   [opts.troops]       asker uretimi {share: %, profile: 'off'|'def'}
+ * @param {boolean}  [opts.freeFinish]   son 3 dakika ucretsiz bitirilsin (varsayilan kapali)
+ * @param {boolean}  [opts.buildingRewards] ilk koyun bina odulleri (varsayilan kapali)
  * @param {object}   [opts.goal]         hedef seviyeler (hazir mod yerine; ozel hedef)
  * @param {object}   [opts.caps]         aramaya acik binalar ve tavanlari
  * @param {number}   [opts.beamWidth]    her derinlikte tutulan durum sayisi
@@ -448,84 +613,305 @@ export async function optimizeQueue(opts, onProgress) {
 
     // Asker modu asker uretimi, besleme modu besleme olmadan anlamsiz; ayar
     // yoksa varsayilanla calisilir (arayuz bunlari zaten acik gonderir).
-    const settings = {
+    const base = {
         worldSpeed: opts.worldSpeed, mineSpeed: opts.mineSpeed,
         feed: opts.feed, feedUnlimited: !!opts.feedUnlimited, troops: opts.troops || null
     };
-    if (preset.army && !(settings.troops && settings.troops.share > 0)) {
-        settings.troops = { share: DEFAULT_TROOP_SHARE, profile: 'off' };
+    if (preset.army && !(base.troops && base.troops.share > 0)) {
+        base.troops = { share: DEFAULT_TROOP_SHARE, profile: 'off' };
     }
-    if (preset.feed && !settings.feedUnlimited && !hasFeed(settings.feed)) settings.feedUnlimited = true;
+    if (preset.feed && !base.feedUnlimited && !hasFeed(base.feed)) base.feedUnlimited = true;
 
-    const ctx = makeSimContext(settings);
-    const start = makeState(opts.startLevels);
-    const plan = resolvePlan(mode, preset, opts, start, ctx);
-    if (!plan) return null;
-    // Asker uretimi, en son ciftlikte hedefteki binalara (ve tavanina kadar
-    // cikabilecek ana bina/ocaklara) gereken nufusu bos birakir; ciftlik askerle
-    // dolup son seviyeleri kilitlemesin.
-    const lvFinal = start.lv.slice();
-    for (const [b, target] of plan.goalList) if (lvFinal[b] < target) lvFinal[b] = target;
-    for (const b of [I_HQ, I_WOOD, I_CLAY, I_IRON, I_FARM]) lvFinal[b] = Math.max(lvFinal[b], plan.capArr[b]);
-    ctx.finalRoom = finalRoom(lvFinal);
-
-    const result = (queueIdx, final, score, explored, searchScore) => {
-        const extra = terminalSeconds(final, plan, ctx);
-        return {
-            queue: queueIdx.map(b => BKEYS[b]),
-            seconds: final.time + extra,
-            buildSeconds: final.time,
-            extraSeconds: extra,
-            explored,
-            score,
-            searchScore,
-            army: ctx.troops ? {
-                pop: final.army,
-                byFacility: [final.ab, final.as, final.aw],
-                profile: ctx.troops.profile,
-                budget: final.tb,
-                spent: final.ts
-            } : null
-        };
-    };
-
-    // Ilk soyluda binalar hazir olsa bile ocak/depo yukseltmek birikimi kisaltabilir;
-    // orada arama yine calisir. Diger hedeflerde yapilacak bir sey kalmamistir.
-    if (isGoal(start, plan) && !plan.bank) {
-        const score = finalScore(start, plan, ctx);
-        if (!isFinite(score)) return null;
-        return result([], start, score, 0, score);
-    }
+    // Bonus ayarlar. Sinirsiz beslemede hammadde beklenmedigi icin bina odulu
+    // sureyi degistirmez; orada kapali sayilir (sonuc ayni, bos yere aranmaz).
+    const wantFF = !!opts.freeFinish;
+    const wantRW = !!opts.buildingRewards && !base.feedUnlimited;
 
     // Isin aramasi ve cilalama genislikle hep iyilesmez: dar bir isin bazen
     // genisin budadigi bir yolu tutar. Detayli arama, normal aramanin aynisini da
     // calistirip en iyisini aldigi icin normalden hic kotu cikmaz.
-    const runs = opts.beamWidth ? [{ width: opts.beamWidth, deep: !!opts.deep }]
-        : [{ width: preset.beamWidth, deep: false }];
-    if (!opts.beamWidth && opts.deep) runs.push({ width: preset.deepBeamWidth, deep: true });
+    // Ayni sebeple normal arama da iki genislikte calisir (tam ve yarim): sonuc
+    // genislige karsi oynak (asker modunda tek genislikle %5'e varan fark olculdu),
+    // ikisinin iyisi bu oynakligi buyuk olcude giderir.
+    const freshRuns = (count, deep) => {
+        if (count === 0) return [];
+        if (opts.beamWidth) return [{ width: opts.beamWidth, deep }];
+        const runs = [{ width: preset.beamWidth, deep: false }];
+        if (count > 1) runs.push({ width: Math.round(preset.beamWidth / 2), deep: false });
+        if (deep) runs.push({ width: preset.deepBeamWidth, deep: true });
+        return runs;
+    };
 
-    let explored = 0;
-    let bestRun = null;
-    for (let k = 0; k < runs.length; k++) {
-        const found = await beamSearch(start, plan, ctx, runs[k].width, opts.maxDepth, onProgress,
-            k / runs.length, 1 / runs.length);
-        explored += found.explored;
-        if (!found.best) continue;
-
-        const run = { queue: unwind(found.best), state: found.best, score: found.score, searchScore: found.score };
-        if (opts.polish !== false) {
-            const polished = await polish(run.queue, start, plan, ctx, runs[k].deep, onProgress);
-            if (polished.total < run.score) {
-                run.queue = polished.queue;
-                run.state = polished.state;
-                run.score = polished.total;
-            }
+    // Bonus ayarlar fizigi yalnizca kolaylastirir: ayni kuyruk bonus acikken daha
+    // gec bitmez. Ama arama bulussal oldugu icin bonuslu arama tek basina bazen
+    // biraz daha uzun bir kuyruk bulur ("ucretsiz bitirmeyi actim, sure uzadi").
+    // Bunu onlemek icin her ayar takimi, bir bonusu eksik olan takimlarin sonucunu
+    // tohum olarak alir: o kuyruk yeni fizikle isletilip cilalanir ve aday olur.
+    // (Asker uretimi acikken "daha gec bitmez" kesin degildir: zamanlama degisince
+    // ordu ciftligi baska bir anda doldurur, skor iki yone de oynayabilir. Orada
+    // tohum bir guvence degil, yalnizca iyi bir adaydir.)
+    //   kapali/kapali : iki genislikte taze arama
+    //   yalniz bitirme: tek genislikte taze arama + kapali halin kuyrugu tohum
+    //   yalniz odul   : tek genislikte taze arama + kapali halin kuyrugu tohum
+    //   ikisi birden  : "yalniz odul" ve "yalniz bitirme" sonuclari tohum
+    // Taze arama gerekli: odul erken oyunu bastan kurar; ucretsiz bitirme de hizli
+    // dunyalarda (cogu insaat 3 dakikanin altinda) siralamayi degistirir (20x
+    // dunyada tohuma gore %3'e varan kazanc olculdu). Ikisi birden acikken iki
+    // tohum yeterli; ayrica aramak <= %0,2 kazandiriyor.
+    // Detayli arama icin de ayni guvence: bonuslu takimlarda normal aramanin
+    // sonucu tohum olur, detayli sonuc normalden kotu cikamaz. (Bonussuz takimda
+    // detayli arama normal aramanin iki genisligini zaten icerir.)
+    const variantPlan = (ff, rw, deep) => {
+        if (!ff && !rw) return { runs: freshRuns(2, deep), seeds: [] };
+        const seeds = [];
+        if (deep) seeds.push([ff, rw, false]);
+        if (ff && rw) {
+            seeds.push([false, true, deep], [true, false, deep]);
+            return { runs: freshRuns(VARIANT_FRESH.both, deep), seeds };
         }
-        if (!bestRun || run.score < bestRun.score) bestRun = run;
+        seeds.push([false, false, deep]);
+        return { runs: freshRuns(rw ? VARIANT_FRESH.rewards : VARIANT_FRESH.finish, deep), seeds };
+    };
+    const variantKey = (ff, rw, deep) => (ff ? 1 : 0) + (rw ? 2 : 0) + (deep ? 4 : 0);
+
+    // Ilerleme cubugu icin toplam isin aramasi sayisi.
+    const prog = { done: 0, total: 0, explored: 0 };
+    const counted = new Set();
+    const countRuns = (ff, rw, deep) => {
+        const key = variantKey(ff, rw, deep);
+        if (counted.has(key)) return;
+        counted.add(key);
+        const vp = variantPlan(ff, rw, deep);
+        prog.total += vp.runs.length;
+        for (const [sf, sr, sd] of vp.seeds) countRuns(sf, sr, sd);
+    };
+    countRuns(wantFF, wantRW, !!opts.deep);
+
+    const memo = new Map();
+    const variant = async (ff, rw, deep) => {
+        const key = variantKey(ff, rw, deep);
+        if (memo.has(key)) return memo.get(key);
+        const vp = variantPlan(ff, rw, deep);
+        const seeds = [];
+        for (const [sf, sr, sd] of vp.seeds) {
+            const seed = await variant(sf, sr, sd);
+            if (seed && seed.queue.length) seeds.push(seed.queue);
+        }
+        const found = await solveVariant(mode, preset, opts,
+            { ...base, freeFinish: ff, buildingRewards: rw }, vp.runs, seeds, deep, prog, onProgress);
+        memo.set(key, found);
+        return found;
+    };
+
+    const best = await variant(wantFF, wantRW, !!opts.deep);
+    if (!best) return null;
+
+    const final = best.state;
+    const troops = best.ctx.troops;
+    return {
+        queue: best.queue.map(b => BKEYS[b]),
+        seconds: final.time + best.extra,
+        buildSeconds: final.time,
+        extraSeconds: best.extra,
+        explored: prog.explored,
+        score: best.score,
+        searchScore: best.searchScore,
+        army: troops ? {
+            pop: final.army,
+            byFacility: [final.ab, final.as, final.aw],
+            profile: troops.profile,
+            budget: final.tb,
+            spent: final.ts
+        } : null
+    };
+}
+
+// Bonuslu ayar takimlarinin kendi taze aramasi: kac genislikte (0 = yalniz tohum).
+const VARIANT_FRESH = { finish: 1, rewards: 1, both: 0 };
+
+/**
+ * Tek bir ayar takimi (fizik) icin en iyi kuyrugu bulur.
+ *   runs:  taze isin aramalari [{width, deep}]
+ *   seeds: baska bir ayar takimiyla bulunmus kuyruklar (bina index dizileri);
+ *          bu fizikle yeniden isletilip aday olur, en iyisi cilalanir
+ *   deepPolish: tohumlar detayli aramanin genis penceresiyle cilalansin
+ * Donen: { queue, state, score, searchScore, extra, plan, ctx } ya da null.
+ */
+async function solveVariant(mode, preset, opts, settings, runs, seeds, deepPolish, prog, onProgress) {
+    const ctx = makeSimContext(settings);
+    const start = makeState(opts.startLevels);
+
+    // Asker uretimi, en son ciftlikte binalara gereken nufusu bos birakir (ciftlik
+    // askerle dolup son seviyeleri kilitlemesin). Planlayici tablosu bu yeri
+    // kuyrugun bittigi seviyelerden hesaplar; burada da ayni kural gecerli olmali
+    // ki onizlemedeki sure ve asker, "Uygula"dan sonra tabloda cikanla birebir
+    // ayni olsun. Kuyruk bastan bilinmedigi icin once tavanlara gore tahmin edilir
+    // (ana bina/ocaklar tavana cikarsa), sonra bulunan kuyrugun bitis seviyeleri
+    // tavan yapilip sonuc yeniden cilalanir; bitis seviyeleri degismeyene kadar.
+    // Her planin asker yeri kendi uzerinde durur (plan.room); o planla hesap
+    // yapilmadan once baglama yazilir (activate).
+    const planFor = (capLimit) => {
+        const p = resolvePlan(mode, preset, opts, start, ctx, capLimit);
+        if (!p) return null;
+        const lvFinal = start.lv.slice();
+        for (const [b, target] of p.goalList) if (lvFinal[b] < target) lvFinal[b] = target;
+        for (let b = 0; b < NB; b++) lvFinal[b] = Math.max(lvFinal[b], p.capArr[b]);
+        p.room = finalRoom(lvFinal);
+        return p;
+    };
+    const activate = (plan) => { ctx.finalRoom = plan.room; };
+
+    const wide = planFor(null);
+    if (!wide) return null;
+    activate(wide);
+
+    // Ilk soyluda binalar hazir olsa bile ocak/depo yukseltmek birikimi kisaltabilir;
+    // orada arama yine calisir. Diger hedeflerde yapilacak bir sey kalmamistir.
+    if (isGoal(start, wide) && !wide.bank) {
+        const score = finalScore(start, wide, ctx);
+        if (!isFinite(score)) return null;
+        return { queue: [], state: start, score, searchScore: score, extra: 0, plan: wide, ctx };
     }
 
-    if (!bestRun || !isFinite(bestRun.score)) return null;
-    return result(bestRun.queue, bestRun.state, bestRun.score, explored, bestRun.searchScore);
+    const polished = async (run, deepRun) => {
+        if (opts.polish === false) return run;
+        activate(run.plan);
+        const res = await polish(run.queue, start, run.plan, ctx, deepRun, onProgress);
+        if (res.total < run.score) {
+            run.queue = res.queue;
+            run.state = res.state;
+            run.score = res.total;
+        }
+        return run;
+    };
+
+    const searchAll = async (plan, runList) => {
+        let bestRun = null;
+        for (const r of runList) {
+            activate(plan);
+            const total = Math.max(1, prog.total);
+            const found = await beamSearch(start, plan, ctx, r.width, opts.maxDepth, onProgress,
+                Math.min(prog.done, total - 1) / total, 1 / total);
+            prog.done++;
+            prog.explored += found.explored;
+            if (!found.best) continue;
+
+            const run = await polished(
+                { queue: unwind(found.best), state: found.best, score: found.score, searchScore: found.score, plan },
+                r.deep);
+            if (!bestRun || run.score < bestRun.score) bestRun = run;
+        }
+        return bestRun && isFinite(bestRun.score) ? bestRun : null;
+    };
+    // Tohumlar ise yaramazsa (ya da daraltilmis tavanla yeniden aramak gerekirse).
+    const fallbackRuns = runs.length ? runs : [{ width: opts.beamWidth || preset.beamWidth, deep: false }];
+
+    // Kuyrugu verilen plan ve asker yeriyle bastan isletir; uygulanamiyorsa null.
+    // Baska bir fizikte ya da baska bir asker yeriyle bulunmus kuyrukta seviyeye
+    // bagli kosullar (on kosul, depo, tavan) ayni kalir; degisebilen tek sey
+    // zamanlamadir: ordu ciftligi daha erken doldurup nufus isteyen bir binayi
+    // kilitleyebilir. O durumda kuyruktaki siradaki ciftlik seviyesi kilitlenen
+    // adimin onune cekilir (seviyeler, dolayisiyla asker yeri degismez) ve
+    // yeniden denenir. Donen kuyruk bu onarimlari icerir.
+    const replay = (queueIdx, plan) => {
+        activate(plan);
+        let q = queueIdx;
+        for (let repairs = 0; ; repairs++) {
+            let st = start, k = 0;
+            for (; k < q.length; k++) {
+                const next = stepBuild(st, q[k], ctx, plan.capArr);
+                if (!next) break;
+                st = next;
+            }
+            if (k === q.length) {
+                if (!isGoal(st, plan)) return null;
+                const score = finalScore(st, plan, ctx);
+                return isFinite(score) ? { queue: q, state: st, score } : null;
+            }
+            if (!ctx.troops || repairs >= 12 || q[k] === I_FARM) return null;
+            const j = q.indexOf(I_FARM, k + 1);
+            if (j < 0) return null;
+            q = q.slice();
+            q.splice(j, 1);
+            q.splice(k, 0, I_FARM);
+        }
+    };
+
+    // Asker yerini adayin kendi kuyruguyla tutarli hale getirir. Cilalama
+    // kuyruktaki seviyeleri degistirirse (bir yardimci seviye silinir/eklenir)
+    // asker yeri de degisir ve skor yeniden hesaplanir; yeni skor oncekinden kotu
+    // olabilir. Bu yuzden yol boyunca gorulen en iyi TUTARLI hal dondurulur.
+    const settle = async (run) => {
+        if (!ctx.troops) return run;
+        let bestSeen = null;
+        const note = (r) => { if (!bestSeen || r.score < bestSeen.score) bestSeen = r; };
+        for (let round = 0; round < 6; round++) {
+            const lvEnd = endLevels(start.lv, run.queue);
+            if (finalRoom(lvEnd) === run.plan.room) { note(run); break; }
+
+            const plan = planFor(lvEnd);
+            if (!plan) break;
+            // Cogu zaman ayni kuyruk yeni asker yeriyle de gecerlidir; yalnizca
+            // yeniden cilalanir. Gecersizse (ciftlik askerle dolup bir seviyeyi
+            // kilitlediyse) daraltilmis tavanlarla bastan aranir.
+            let next = null;
+            const again = replay(run.queue, plan);
+            if (again) {
+                const fixed = { queue: again.queue, state: again.state, score: again.score, searchScore: run.searchScore, plan };
+                note({ ...fixed });
+                next = await polished(fixed, deepPolish);
+            } else {
+                next = await searchAll(plan, fallbackRuns);
+            }
+            // Daraltilmis tavanlarla cozum yoksa o ana kadarki sonuc kalir.
+            if (!next) break;
+            run = next;
+        }
+        return bestSeen || run;
+    };
+
+    let best = null;
+    const consider = (run) => {
+        if (run && isFinite(run.score) && (!best || run.score < best.score)) best = run;
+    };
+
+    if (runs.length) {
+        const run = await searchAll(wide, runs);
+        if (run) consider(await settle(run));
+    }
+
+    // Tohumlar once oldugu gibi bu fizikle isletilir (ucuz): her biri gecerli ve
+    // tutarli bir adaydir, "bonus acikken daha kotu olmaz" guvencesi buradan gelir.
+    // Sonra yalnizca en iyisi cilalanir; odulsuz bir kuyrugu odullu fizige
+    // uyarlamak pahalidir ve odullu tohum varken gereksizdir.
+    let bestSeed = null;
+    for (const seed of seeds) {
+        // Asker uretiminde tohum kendi bitis seviyelerinin asker yeriyle isletilir
+        // (tabloda da oyle gorunecek); digerlerinde genis planla, cilalama yeni
+        // yardimci seviyeler ekleyebilsin diye.
+        let plan = wide;
+        if (ctx.troops) {
+            plan = planFor(endLevels(start.lv, seed));
+            if (!plan) continue;
+        }
+        const again = replay(seed, plan);
+        if (!again) continue;
+        const raw = { queue: again.queue, state: again.state, score: again.score, searchScore: again.score, plan };
+        consider(raw);
+        if (!bestSeed || raw.score < bestSeed.score) bestSeed = raw;
+    }
+    if (bestSeed) consider(await settle(await polished({ ...bestSeed }, deepPolish)));
+
+    if (!best && !runs.length) {
+        const run = await searchAll(wide, fallbackRuns);
+        if (run) consider(await settle(run));
+    }
+    if (!best) return null;
+
+    activate(best.plan);
+    best.extra = terminalSeconds(best.state, best.plan, ctx);
+    best.ctx = ctx;
+    return best;
 }
 
 // Isin aramasi. Ilerleme cubugu birden fazla aramaya bolunebilsin diye
@@ -570,10 +956,21 @@ async function beamSearch(start, plan, ctx, beamWidth, depthLimit, onProgress, p
                     // birkaci birlikte kazandirir.
                     if (!plan.bank) continue;
                     f = total;
+                    if (!isFinite(f)) {
+                        // Binalar tamam ama soyluya ciftlikte yer yok: eksik ciftlik
+                        // insaati + birikim tahminiyle siralanir ki dal ciftligi
+                        // basip hedefi tamamlayabilsin.
+                        const gap = bankGapSeconds(next, plan, ctx);
+                        if (!isFinite(gap)) continue;
+                        f = next.time + wastePenalty(next, plan) + gap + heuristic(next, plan, ctx);
+                    }
                 } else {
                     // Elimizde bir cozum varsa, ondan daha iyi olamayacak dallari kes.
-                    f = next.time + wastePenalty(next, plan) + heuristic(next, plan, ctx);
-                    if (f >= bestTotal) continue;
+                    // Karar gercek alt sinirla verilir; siralama tahmini (heuristic)
+                    // kalan sureyi fazla gosterdigi icin iyi dallari da keserdi.
+                    const base = next.time + wastePenalty(next, plan);
+                    if (bestTotal < Infinity && base + lowerBound(next, plan, ctx) >= bestTotal) continue;
+                    f = base + heuristic(next, plan, ctx);
                 }
 
                 const key = levelKey(next.lv, plan.searchIdx);
