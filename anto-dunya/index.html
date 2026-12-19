@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Anto Dünya Planlayıcı</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <div class="ic">
+    <div>
+      <h1>Anto <span>Dünya Planlayıcı</span></h1>
+      <p>Yeni dünya için bina kuyruğu, ordu, araştırma ve temizlik planı · Anto Oto Ana Bina betiğine tek kodla yüklenir</p>
+    </div>
+    <nav class="ust" id="isSekme">
+      <button data-is="kuyruk" class="on">🏗️ Bina kuyruğu + plan</button>
+      <button data-is="ordu">⚔️ Süreli ordu planı</button>
+      <button data-is="dene">🧪 Hazır planı dene</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= SOL: GIRDILER ======================= -->
+  <section>
+    <div class="kart">
+      <h2>🌍 Dünya ayarları</h2>
+      <div class="satir"><label for="hiz">Dünya hızı</label><input type="number" id="hiz" value="1" min="0.1" max="50" step="0.1"></div>
+      <div class="satir"><label for="ham">Hammadde hızı (üretim faktörü)</label><input type="number" id="ham" value="1" min="0.1" max="50" step="0.1"></div>
+      <p class="ipucu">Dünya ayar sayfasında ayrıca yazmıyorsa <b>1</b> bırak. Kontrol: <b id="kontrol">–</b></p>
+      <div class="satir"><label><input type="checkbox" id="temizlik" checked> Temizlik var</label><label><input type="checkbox" id="okcu"> Okçu var</label></div>
+    </div>
+
+    <!-- ===== Bina kuyrugu ===== -->
+    <div id="panelKuyruk">
+      <div class="kart">
+        <h2>🎯 Hedef <small>En hızlı kuyruk hesaplayıcı</small></h2>
+        <div class="hedefler" id="modlar">
+          <button class="hedef on" data-mod="academy">🎓 Akademi</button>
+          <button class="hedef" data-mod="noble">👑 İlk Soylu</button>
+          <button class="hedef" data-mod="full">🏰 Tüm Binalar</button>
+          <button class="hedef" data-mod="res">🪵 Hammadde 30/30/30</button>
+          <button class="hedef" data-mod="military">⚔️ Eko + Asker</button>
+          <button class="hedef" data-mod="feed">🚚 Beslemeli Köy</button>
+          <button class="hedef genis" data-mod="custom">✏️ Özel Hedef</button>
+        </div>
+        <p class="ipucu" id="modAciklama"></p>
+      </div>
+
+      <div class="kart gizli" id="ozelKart">
+        <h2>🎯 Hedef seviyeler <button class="btn kucuk" id="ozelTemizle" style="margin-left:auto">Temizle</button></h2>
+        <div class="iki" id="ozelIzgara"></div>
+      </div>
+
+      <div class="kart">
+        <h2>💰 Ekonomi</h2>
+        <div class="satir"><label for="besleme" title="Başka köylerden bu köye saatte gelen odun, kil ve demir (her biri için).">Besleme (saatlik, her biri)</label>
+          <span><input type="number" id="besleme" value="0" min="0" step="100"> <label title="Hammadde hiç beklenmez; yalnızca depo ve çiftlik sınırı geçerli kalır."><input type="checkbox" id="sinirsiz"> Sınırsız</label></span></div>
+        <div class="satir"><label for="askerPay" title="Her hammaddenin bu payı askere ayrılır (0 = kapalı). Kışla/Ahır/Atölye'nin harcayabildiği kadarı askere gider, kalanı inşaata kalır.">Asker üretimi (gelirin %)</label><input type="number" id="askerPay" value="0" min="0" max="90" step="5"></div>
+        <div class="satir" id="profilSatir"><select id="profil" style="width:100%">
+          <option value="off">Saldırı (baltacı + hafif atlı + şahmerdan)</option>
+          <option value="def">Savunma (mızrakçı + kılıç ustası + ağır atlı)</option>
+        </select></div>
+        <div class="satir sol"><label title="İnşaatın son 3 dakikası oyunda ücretsiz olarak anında bitirilebilir."><input type="checkbox" id="ucretsiz" checked> 3 dk ücretsiz bitirme</label></div>
+        <div class="satir sol"><label title="İlk köydeki Ödüller sistemi: her yeni bina seviyesi maliyetinin %10'u kadar ödül verir (en az 150/150/100, en çok 2000)."><input type="checkbox" id="odul" checked> Bina ödül sistemi</label></div>
+        <div class="satir sol"><label title="Daha geniş arama yapar: biraz daha iyi sonuç, yaklaşık 3 kat uzun süre."><input type="checkbox" id="detayli"> Detaylı arama <small class="ipucu">(≈3 kat uzun)</small></label></div>
+      </div>
+
+      <details class="kart" id="baslangicKart">
+        <summary>🏠 Başlangıç bina seviyeleri <small class="ipucu" id="baslangicOzet"></small></summary>
+        <div class="iki" id="baslangicIzgara" style="margin-top:8px"></div>
+        <div class="dugmeler"><button class="btn kucuk" id="baslangicSifirla">Yeni köy (AB, Çiftlik, Depo, İçtima 1)</button></div>
+      </details>
+    </div>
+
+    <!-- ===== Sureli ordu ===== -->
+    <div id="panelOrdu" class="gizli">
+      <div class="kart">
+        <h2>⚔️ Oyun tarzı</h2>
+        <div class="cipler" id="tarzlar">
+          <button class="cip on" data-tarz="saldiri">⚔️ Saldırı</button>
+          <button class="cip" data-tarz="savunma">🛡️ Savunma</button>
+          <button class="cip" data-tarz="karisik">⚖️ Karışık</button>
+          <button class="cip" data-tarz="ozel">✏️ Özel</button>
+        </div>
+        <div class="satir" style="margin-top:12px"><span>Ne istiyorsun?</span></div>
+        <div class="sekme" id="ordMod">
+          <button data-mod="azami" class="on">Süre içinde en güçlü ordu</button>
+          <button data-mod="hedef">Bu birlikler ne zaman?</button>
+        </div>
+        <p class="ipucu" id="ordModIpucu"></p>
+        <div class="satir" style="margin-top:10px"><label for="gun">Süre (gün)</label><input type="number" id="gun" value="10" min="1" max="120" step="1"></div>
+        <div class="cipler" id="gunler"></div>
+      </div>
+      <div class="kart">
+        <h2 id="birlikBaslik">Hedef ordu</h2>
+        <table class="birlik" id="birlikTablo"></table>
+        <div class="satir" style="margin-top:8px"><label for="sur">Duvar hedefi</label><input type="number" id="sur" value="0" min="0" max="20"></div>
+        <div class="satir sol"><label><input type="checkbox" id="akademi"> Akademi de kurulsun (soylu için)</label></div>
+      </div>
+    </div>
+
+    <!-- ===== Hazir plan ===== -->
+    <div id="panelDene" class="gizli">
+      <div class="kart">
+        <h2>🧪 Hazır plan</h2>
+        <div class="satir"><select id="hazirSec" style="width:100%"></select></div>
+        <p class="ipucu" id="hazirNot"></p>
+        <div class="satir" style="margin-top:10px"><span>ya da plan kodunu yapıştır</span></div>
+        <textarea class="kod" id="denenecekKod" placeholder='{"antoPlan":1,"name":"...","queue":[...]}'></textarea>
+        <div class="satir"><label for="denemeGun">En çok kaç gün izlensin</label><input type="number" id="denemeGun" value="60" min="1" max="200"></div>
+      </div>
+    </div>
+
+    <div class="kart">
+      <div class="satir" style="margin-top:0"><label for="iletisim">Adın / iletişim <small class="ipucu">(isteğe bağlı)</small></label><input type="text" id="iletisim" maxlength="120" placeholder="oyun adı, Discord…" style="flex:1;max-width:210px"></div>
+      <button class="btn ana" id="hesapla" style="margin-top:6px">⚡ En hızlı kuyruğu hesapla</button>
+      <div class="ilerleme" id="ilerleme"><div class="cubuk"><i></i></div><p id="ilerlemeYazi"></p></div>
+      <p class="ipucu" id="hesapYeri"></p>
+    </div>
+  </section>
+
+  <!-- ======================= SAG: SONUC ======================= -->
+  <section>
+    <div class="kart" id="sonucKart">
+      <h2>📋 Sonuç</h2>
+      <div class="baglanti gizli" id="baglanti">🔗 <input type="text" id="baglantiYazi" readonly> <button class="btn kucuk" id="baglantiKopyala">Kopyala</button></div>
+      <div id="sonuc"><div class="bos">Soldan ayarları gir ve hesapla.<br>Sonuç burada görünür; betiğe yüklenecek kod aşağıda çıkar.</div></div>
+    </div>
+
+    <div class="kart gizli" id="disaKart">
+      <h2>📦 Betiğe aktar</h2>
+      <div class="satir"><label for="planAd">Plan adı</label><input type="text" id="planAd" maxlength="60" style="flex:1;max-width:280px"></div>
+      <div class="satir"><label for="parti">Asker parti büyüklüğü</label><input type="number" id="parti" value="10" min="1" max="1000"></div>
+      <div class="satir sol" id="disTemizlikSatir"><label><input type="checkbox" id="disTemizlik" checked> Temizlik adımlarını ekle</label></div>
+      <div class="satir sol"><label><input type="checkbox" id="hedefEkle"> Asker hedefini de ekle</label></div>
+      <p class="ipucu" style="margin-top:-2px">Planın asker adımları hesaplanan birlikleri zaten içerir. Hedef eklenirse betik yüklerken sorar; kabul edilirse <b>Birlik</b> anahtarı plandan bağımsız olarak hedefe kadar basar ve binalarla hammadde paylaşır.</p>
+      <textarea class="kod" id="kod" readonly></textarea>
+      <div class="dugmeler">
+        <button class="btn altin" id="kopyala">📋 Kodu kopyala</button>
+        <button class="btn" id="indirPlan">⬇️ Plan dosyası (.json)</button>
+        <button class="btn" id="indirOzet">⬇️ Özet (.txt)</button>
+      </div>
+      <details id="amKart" class="gizli">
+        <summary>Hesap Yöneticisi şablon kodu (yalnız bina sırası)</summary>
+        <p class="ipucu">Oyunun Hesap Yöneticisi şablonlarını içe aktaran betikler için. Seviyeler mutlaktır, başlangıç seviyeleri koda dahildir.</p>
+        <textarea class="kod" id="amKod" readonly style="height:70px"></textarea>
+        <div class="dugmeler"><button class="btn kucuk" id="amKopyala">📋 Kopyala</button></div>
+      </details>
+      <div class="not" style="margin-top:12px">
+        <b>Betiğe yükleme</b>
+        <ol>
+          <li>Oyunda panelde <b>Plan</b> düğmesine bas.</li>
+          <li>Kodu <b>Plan kodu</b> kutusuna yapıştır ya da <b>Dosyadan Yükle</b> ile .json dosyasını seç.</li>
+          <li>Bina sırası şablon olarak kaydedilip köye atanır; asker, araştırma ve temizlik adımları plana yazılır.</li>
+          <li><b>Bina</b>, <b>Asker</b>, <b>Araştırma</b> ve <b>Temizlik</b> anahtarlarını aç.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="ayar.js"></script>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
