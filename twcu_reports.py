@@ -24,7 +24,7 @@ from firebase_admin import credentials, firestore
 import libsql_client
 from libsql_client import Statement
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request, Response
 from flask_cors import CORS
 from PIL import Image, ImageDraw, ImageFont
 
@@ -538,6 +538,37 @@ def get_world_data(world_id, tablo_adi):
         if "no such table" in str(e).lower():
             return jsonify({"veriler": []})
         return jsonify({"hata": str(e)}), 500
+
+# ------------------------------------------------------------------
+# Anto Dunya Planlayici: GitHub Pages'teki gizli sayfa (public/anto-dunya) hesabi bu VDS'te calisan
+# Node sunucusuna (Anto_Dunya_Paketi/sunucu/sunucu.js) bu vekil uzerinden yaptirir. Boylece ayni
+# ngrok HTTPS adresi kullanilir; Node sunucusu yalnizca 127.0.0.1'de kalir (VEKIL=1 ile baslatilir).
+# ------------------------------------------------------------------
+PLANNER_URL = os.environ.get("PLANNER_URL", "http://127.0.0.1:8080").rstrip("/")
+_PLANNER_YOLLAR = ("api/saglik", "api/hazir", "api/is")
+
+
+@app.route('/planner/<path:yol>', methods=['GET', 'POST'])
+def planner_vekil(yol):
+    # Yalnizca planlayicinin acik API yollari; yonetim (api/kayitlar) ve dosyalar dis dunyaya acilmaz.
+    if not (yol in _PLANNER_YOLLAR or yol.startswith("api/is/")):
+        return jsonify({"hata": "Bulunamadi"}), 404
+    try:
+        yanit = requests.request(
+            request.method,
+            f"{PLANNER_URL}/{yol}",
+            data=request.get_data() if request.method == 'POST' else None,
+            headers={
+                "Content-Type": request.headers.get("Content-Type", "application/json"),
+                "X-Forwarded-For": request.headers.get("X-Forwarded-For", request.remote_addr or ""),
+            },
+            timeout=30,
+        )
+    except requests.RequestException:
+        return jsonify({"hata": "Planlayici sunucusuna ulasilamadi."}), 502
+    return Response(yanit.content, status=yanit.status_code,
+                    content_type=yanit.headers.get("Content-Type", "application/json; charset=utf-8"))
+
 
 # Botu arka planda başlat
 print("✅ Arka plan botu tetikleniyor...")
