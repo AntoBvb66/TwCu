@@ -1115,7 +1115,8 @@
       "tribeLog": "Sporing av stamme inn/ut",
       "killAtt": "Angrep (ODA)",
       "killDef": "Forsvar (ODD)",
-      "killSup": "Støtte (ODS)"
+      "killSup": "Støtte (ODS)",
+      "pointDrop": "Poengfall"
     },
     "settings": {
       "basicSettings": "Grunnleggende innstillinger",

@@ -1115,7 +1115,8 @@
       "tribeLog": "Stam in-/uittredingen volgen",
       "killAtt": "Aanval (ODA)",
       "killDef": "Verdediging (ODD)",
-      "killSup": "Ondersteuning (ODS)"
+      "killSup": "Ondersteuning (ODS)",
+      "pointDrop": "Puntenverlies"
     },
     "settings": {
       "basicSettings": "Basisinstellingen",

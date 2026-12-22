@@ -1115,7 +1115,8 @@
       "tribeLog": "Tribe Join/Leave Tracking",
       "killAtt": "Attack (ODA)",
       "killDef": "Defence (ODD)",
-      "killSup": "Support (ODS)"
+      "killSup": "Support (ODS)",
+      "pointDrop": "Point Loss"
     },
     "settings": {
       "basicSettings": "Basic Settings",
@@ -1193,6 +1194,24 @@
       "delete": "Delete",
       "show": "Show",
       "hide": "Hide"
+    },
+    "rules": {
+      "title": "Minimums and Quiet Hours",
+      "limitsDesc": "Gains below this number per player between two checks are not reported. Point loss is checked per village.",
+      "all": "All",
+      "wallOnly": "Only point losses that match the wall",
+      "wallOnlyDesc": "Not reported unless the loss equals the exact difference between two wall levels (e.g. 43 points = wall 20 → 19)",
+      "quietEnabled": "Quiet hours",
+      "quietEnabledDesc": "Between the selected hours notifications follow the option below",
+      "from": "From",
+      "to": "To",
+      "mode": "During these hours",
+      "digest": "Collect and send together afterwards",
+      "silent": "Send without sound",
+      "skip": "Do not send",
+      "losses": "Still report village losses immediately",
+      "lossesDesc": "If someone you track loses a village you are told even during quiet hours (if the Losses filter is on)",
+      "timezone": "Time zone: {{tz}}"
     },
     "periodicReports": {
       "title": "Periodic Summary Reports",

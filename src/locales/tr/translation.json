@@ -1115,7 +1115,8 @@
       "tribeLog": "Klan Giriş-Çıkış Takibi",
       "killAtt": "Saldırı Takibi",
       "killDef": "Savunma Takibi",
-      "killSup": "Destek Takibi"
+      "killSup": "Destek Takibi",
+      "pointDrop": "Puan Düşüşü (Sur Tahmini)"
     },
     "settings": {
       "basicSettings": "Temel Ayarlar",
@@ -1193,6 +1194,24 @@
       "delete": "Sil",
       "show": "Göster",
       "hide": "Gizle"
+    },
+    "rules": {
+      "title": "Alt Sınırlar ve Sessiz Saatler",
+      "limitsDesc": "Oyuncu başına, iki kontrol arasındaki artış bu sayının altındaysa bildirilmez. Puan düşüşünde köy başına bakılır.",
+      "all": "Hepsi",
+      "wallOnly": "Sadece sura uyan puan düşüşleri",
+      "wallOnlyDesc": "Düşen puan iki sur seviyesi arasındaki farka tam uymuyorsa bildirilmez (ör. 43 puan = sur 20 → 19)",
+      "quietEnabled": "Sessiz saatler",
+      "quietEnabledDesc": "Seçtiğin saatler arasında bildirimler aşağıdaki seçeneğe göre davranır",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "mode": "Bu saatlerde",
+      "digest": "Biriktir, bitince toplu gönder",
+      "silent": "Gönder ama ses çıkarma",
+      "skip": "Hiç gönderme",
+      "losses": "Köy kaybı yine anında gelsin",
+      "lossesDesc": "Takip ettiklerinden biri köy kaybederse sessiz saatte de haber verilir (Kayıp filtresi açıksa)",
+      "timezone": "Saat dilimi: {{tz}}"
     },
     "periodicReports": {
       "title": "Periyodik Özet Raporları",

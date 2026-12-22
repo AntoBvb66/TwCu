@@ -1115,7 +1115,8 @@
       "tribeLog": "تتبّع الانضمام إلى القبيلة ومغادرتها",
       "killAtt": "الهجوم (ODA)",
       "killDef": "الدفاع (ODD)",
-      "killSup": "الدعم (ODS)"
+      "killSup": "الدعم (ODS)",
+      "pointDrop": "انخفاض النقاط"
     },
     "settings": {
       "basicSettings": "الإعدادات الأساسية",

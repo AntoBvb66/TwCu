@@ -151,7 +151,8 @@ const initialFilters = {
   // Saldırı / savunma / destek artışı (klanda bütün üyeler)
   killAtt: false,
   killDef: false,
-  killSup: false
+  killSup: false,
+  pointDrop: false
 };
 
 // Periyodik özetler isteğe bağlı: kişi açmazsa bot hiçbir özet göndermez
@@ -164,6 +165,29 @@ const defaultPeriodicReports = {
   weeklyDay: 0,         // 0 = Pazartesi … 6 = Pazar
   weeklyTime: '00:00'   // haftalık rapor seçilen gün bu saatte gelir, son 7 günü kapsar
 };
+
+// Alt sınırlar + sessiz saatler (bot: notification_rules)
+const defaultNotificationRules = {
+  killAttMin: 0,
+  killDefMin: 0,
+  killSupMin: 0,
+  dropMin: 0,
+  dropWallOnly: false,
+  quietEnabled: false,
+  quietStart: '23:00',
+  quietEnd: '07:00',
+  quietMode: 'digest',   // digest = biriktir · silent = sessiz gönder · skip = gönderme
+  quietLosses: true
+};
+
+const killLimitOptions = [0, 100, 500, 1000, 2500, 5000, 10000, 25000];
+const limitFields = [
+  { key: 'killAttMin', label: 'filters.killAtt', icon: '⚔️', options: killLimitOptions },
+  { key: 'killDefMin', label: 'filters.killDef', icon: '🛡️', options: killLimitOptions },
+  { key: 'killSupMin', label: 'filters.killSup', icon: '🤝', options: killLimitOptions },
+  { key: 'dropMin', label: 'filters.pointDrop', icon: '📉', options: [0, 10, 20, 43, 79, 100, 250, 500] }
+];
+const quietModes = ['digest', 'silent', 'skip'];
 
 const periodicReportKeys = ['hourlyReport', 'dailyReport', 'weeklyReport', 'worldOverview'];
 
@@ -269,6 +293,9 @@ const createEmptyConfig = () => ({
   // Saatlik / günlük / haftalık özet raporları
   periodicReports: { ...defaultPeriodicReports },
 
+  // Alt sınırlar ve sessiz saatler
+  notificationRules: { ...defaultNotificationRules },
+
 });
 
 const NotificationSettings = () => {
@@ -286,7 +313,8 @@ const NotificationSettings = () => {
     tribeLog: { label: t('filters.tribeLog') || "Klan Giriş/Çıkış", icon: <IconTribeLog /> },
     killAtt: { label: t('filters.killAtt'), icon: <span aria-hidden="true">⚔️</span> },
     killDef: { label: t('filters.killDef'), icon: <span aria-hidden="true">🛡️</span> },
-    killSup: { label: t('filters.killSup'), icon: <span aria-hidden="true">🤝</span> }
+    killSup: { label: t('filters.killSup'), icon: <span aria-hidden="true">🤝</span> },
+    pointDrop: { label: t('filters.pointDrop'), icon: <span aria-hidden="true">📉</span> }
   };
 
   // --- STATE YÖNETİMİ ---
@@ -648,7 +676,10 @@ const validateAndAddHighlight = async (cIndex, config) => {
       ...defaultPeriodicReports,
       ...(config.periodicReports || {}),
       timezone: config.periodicReports?.timezone || browserTimeZone()
-    }
+    },
+
+    // ── Alt sınırlar ve sessiz saatler ──
+    notification_rules: { ...defaultNotificationRules, ...(config.notificationRules || {}) }
 
   });
 
@@ -1122,6 +1153,79 @@ const validateAndAddHighlight = async (cIndex, config) => {
                     )}
                   </div>
                 </div>
+
+                {/* === ALT SINIRLAR VE SESSİZ SAATLER === */}
+                {(() => {
+                  // Eski kayıtlarda notificationRules yok: varsayılanla tamamla
+                  const rules = { ...defaultNotificationRules, ...(config.notificationRules || {}) };
+                  const setRule = (alan, deger) => updateConfig(cIndex, 'notificationRules', null, { ...rules, [alan]: deger });
+                  const labelStyle = { fontSize: '13px', color: 'var(--text-2)' };
+                  const toggle = (key) => (
+                    <label className="modern-toggle">
+                      <input type="checkbox" checked={!!rules[key]} onChange={(e) => setRule(key, e.target.checked)} />
+                      <div className="toggle-slider"></div>
+                      <span className="toggle-label">
+                        {t(`rules.${key === 'dropWallOnly' ? 'wallOnly' : key === 'quietLosses' ? 'losses' : key}`)}
+                        <small style={{ display: 'block', color: 'var(--text-3)' }}>
+                          {t(`rules.${key === 'dropWallOnly' ? 'wallOnly' : key === 'quietLosses' ? 'losses' : key}Desc`)}
+                        </small>
+                      </span>
+                    </label>
+                  );
+                  return (
+                    <div className="section-block">
+                      <h3 className="section-title" style={{ marginBottom: '8px' }}>{t('rules.title')}</h3>
+                      <p style={{ ...labelStyle, margin: '0 0 12px 0' }}>{t('rules.limitsDesc')}</p>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                        {limitFields.map(({ key, label, icon, options }) => (
+                          <label key={key} style={{ ...labelStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px' }}>
+                            <span>{icon} {t(label)}</span>
+                            <select className="twcu-input" style={{ cursor: 'pointer' }}
+                              value={rules[key]}
+                              onChange={(e) => setRule(key, Number(e.target.value))}>
+                              {options.map(n => (
+                                <option key={n} value={n}>{n === 0 ? t('rules.all') : `≥ ${n.toLocaleString('tr-TR')}`}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {toggle('dropWallOnly')}
+                        {toggle('quietEnabled')}
+                        {rules.quietEnabled && (
+                          <>
+                            <div style={scheduleRowStyle}>
+                              <label style={labelStyle}>{t('rules.from')}{' '}
+                                <input type="time" className="twcu-input" style={{ width: '120px' }}
+                                  value={rules.quietStart}
+                                  onChange={(e) => setRule('quietStart', e.target.value || '23:00')} />
+                              </label>
+                              <label style={labelStyle}>{t('rules.to')}{' '}
+                                <input type="time" className="twcu-input" style={{ width: '120px' }}
+                                  value={rules.quietEnd}
+                                  onChange={(e) => setRule('quietEnd', e.target.value || '07:00')} />
+                              </label>
+                              <label style={{ ...labelStyle, maxWidth: '100%', minWidth: 0 }}>{t('rules.mode')}{' '}
+                                <select className="twcu-input" style={{ width: '270px', maxWidth: '100%', cursor: 'pointer' }}
+                                  value={rules.quietMode}
+                                  onChange={(e) => setRule('quietMode', e.target.value)}>
+                                  {quietModes.map(m => <option key={m} value={m}>{t(`rules.${m}`)}</option>)}
+                                </select>
+                              </label>
+                              <small style={{ color: 'var(--text-3)' }}>
+                                {t('rules.timezone', { tz: config.periodicReports?.timezone || browserTimeZone() })}
+                              </small>
+                            </div>
+                            {toggle('quietLosses')}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* === PERİYODİK ÖZET RAPORLARI === */}
                 {(() => {

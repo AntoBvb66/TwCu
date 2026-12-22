@@ -1115,7 +1115,8 @@
       "tribeLog": "Sledování vstupu/odchodu z kmene",
       "killAtt": "Útok (ODA)",
       "killDef": "Obrana (ODD)",
-      "killSup": "Podpora (ODS)"
+      "killSup": "Podpora (ODS)",
+      "pointDrop": "Pokles bodů"
     },
     "settings": {
       "basicSettings": "Základní nastavení",

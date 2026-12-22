@@ -1115,7 +1115,8 @@
       "tribeLog": "Suivi des entrées/sorties de tribu",
       "killAtt": "Attaque (ODA)",
       "killDef": "Défense (ODD)",
-      "killSup": "Soutien (ODS)"
+      "killSup": "Soutien (ODS)",
+      "pointDrop": "Perte de points"
     },
     "settings": {
       "basicSettings": "Paramètres de Base",

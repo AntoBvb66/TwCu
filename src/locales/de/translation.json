@@ -1115,7 +1115,8 @@
       "tribeLog": "Stamm Beitritt/Austritt verfolgen",
       "killAtt": "Angriff (ODA)",
       "killDef": "Verteidigung (ODD)",
-      "killSup": "Unterstützung (ODS)"
+      "killSup": "Unterstützung (ODS)",
+      "pointDrop": "Punkteverlust"
     },
     "settings": {
       "basicSettings": "Grundeinstellungen",

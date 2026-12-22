@@ -1115,7 +1115,8 @@
       "tribeLog": "Śledzenie wejść/wyjść z plemienia",
       "killAtt": "Atak (ODA)",
       "killDef": "Obrona (ODD)",
-      "killSup": "Wsparcie (ODS)"
+      "killSup": "Wsparcie (ODS)",
+      "pointDrop": "Spadek punktów"
     },
     "settings": {
       "basicSettings": "Ustawienia Podstawowe",

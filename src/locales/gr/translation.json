@@ -1115,7 +1115,8 @@
       "tribeLog": "Παρακολούθηση εισόδου/εξόδου φυλής",
       "killAtt": "Επίθεση (ODA)",
       "killDef": "Άμυνα (ODD)",
-      "killSup": "Υποστήριξη (ODS)"
+      "killSup": "Υποστήριξη (ODS)",
+      "pointDrop": "Απώλεια πόντων"
     },
     "settings": {
       "basicSettings": "Βασικές Ρυθμίσεις",
