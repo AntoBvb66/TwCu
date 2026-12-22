@@ -1112,7 +1112,10 @@
       "barbarian": "Conquêtes de Villages Barbares (Barbares)",
       "selfConquer": "Auto-conquête (SelfConquer)",
       "internal": "Conquêtes Internes de Tribu (Interne)",
-      "tribeLog": "Suivi des entrées/sorties de tribu"
+      "tribeLog": "Suivi des entrées/sorties de tribu",
+      "killAtt": "Attaque (ODA)",
+      "killDef": "Défense (ODD)",
+      "killSup": "Soutien (ODS)"
     },
     "settings": {
       "basicSettings": "Paramètres de Base",

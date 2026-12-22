@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Törzsbe belépés/kilépés követése",
+      "killAtt": "Támadás (ODA)",
+      "killDef": "Védekezés (ODD)",
+      "killSup": "Erősítés (ODS)",
       "gains": "Faluhódítások (nyereségek)",
       "losses": "Faluveszteségek (veszteségek)",
       "barbarian": "Barbár falvak elfoglalása (Barbarian)",

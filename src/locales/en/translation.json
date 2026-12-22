@@ -1112,7 +1112,10 @@
       "barbarian": "Barbarian Village Conquests (Barbarian)",
       "selfConquer": "Self Village Conquest (SelfConquer)",
       "internal": "Internal Tribe Conquests (Internal)",
-      "tribeLog": "Tribe Join/Leave Tracking"
+      "tribeLog": "Tribe Join/Leave Tracking",
+      "killAtt": "Attack (ODA)",
+      "killDef": "Defence (ODD)",
+      "killSup": "Support (ODS)"
     },
     "settings": {
       "basicSettings": "Basic Settings",

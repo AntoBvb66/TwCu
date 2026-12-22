@@ -1112,7 +1112,10 @@
       "barbarian": "Eroberung von Barbarendörfern (Barbaren)",
       "selfConquer": "Eigene Dorferoberung (SelfConquer)",
       "internal": "Interne Stammeseroberungen (Intern)",
-      "tribeLog": "Stamm Iitritt/Uustritt verfolge"
+      "tribeLog": "Stamm Iitritt/Uustritt verfolge",
+      "killAtt": "Aagriff (ODA)",
+      "killDef": "Verteidigung (ODD)",
+      "killSup": "Unterstützig (ODS)"
     },
     "settings": {
       "basicSettings": "Grundeinstellungen",

@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Sledovanie vstupu/odchodu z kmeňa",
+      "killAtt": "Útok (ODA)",
+      "killDef": "Obrana (ODD)",
+      "killSup": "Podpora (ODS)",
       "gains": "Dobytia dedín (zisky)",
       "losses": "Straty dedín (straty)",
       "barbarian": "Dobytia barbarských dedín (Barbarian)",

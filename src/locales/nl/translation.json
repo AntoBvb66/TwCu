@@ -1112,7 +1112,10 @@
       "barbarian": "Barbarendorpen Veroveringen (Barbaars)",
       "selfConquer": "Zelfverovering (SelfConquer)",
       "internal": "Interne Stamveroveringen (Intern)",
-      "tribeLog": "Stam in-/uittredingen volgen"
+      "tribeLog": "Stam in-/uittredingen volgen",
+      "killAtt": "Aanval (ODA)",
+      "killDef": "Verdediging (ODD)",
+      "killSup": "Ondersteuning (ODS)"
     },
     "settings": {
       "basicSettings": "Basisinstellingen",

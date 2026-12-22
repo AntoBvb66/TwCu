@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Spårning av stam in/ut",
+      "killAtt": "Anfall (ODA)",
+      "killDef": "Försvar (ODD)",
+      "killSup": "Stöd (ODS)",
       "gains": "Byerövringar (vinster)",
       "losses": "Byförluster (förluster)",
       "barbarian": "Erövringar av barbarbyar (Barbarian)",

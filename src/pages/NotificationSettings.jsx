@@ -147,7 +147,11 @@ const initialFilters = {
   barbarian: false,
   selfConquer: false,
   internal: false,
-  tribeLog: false
+  tribeLog: false,
+  // Saldırı / savunma / destek artışı (klanda bütün üyeler)
+  killAtt: false,
+  killDef: false,
+  killSup: false
 };
 
 // Periyodik özetler isteğe bağlı: kişi açmazsa bot hiçbir özet göndermez
@@ -279,7 +283,10 @@ const NotificationSettings = () => {
     barbarian: { label: t('filters.barbarian'), icon: <IconBarbarian /> },
     selfConquer: { label: t('filters.selfConquer'), icon: <IconSelf /> },
     internal: { label: t('filters.internal'), icon: <IconInternal /> },
-    tribeLog: { label: t('filters.tribeLog') || "Klan Giriş/Çıkış", icon: <IconTribeLog /> }
+    tribeLog: { label: t('filters.tribeLog') || "Klan Giriş/Çıkış", icon: <IconTribeLog /> },
+    killAtt: { label: t('filters.killAtt'), icon: <span aria-hidden="true">⚔️</span> },
+    killDef: { label: t('filters.killDef'), icon: <span aria-hidden="true">🛡️</span> },
+    killSup: { label: t('filters.killSup'), icon: <span aria-hidden="true">🤝</span> }
   };
 
   // --- STATE YÖNETİMİ ---

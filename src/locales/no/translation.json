@@ -1112,7 +1112,10 @@
       "barbarian": "Erobring av barbarlandsbyer (Barbar)",
       "selfConquer": "Selverobring (SelfConquer)",
       "internal": "Interne stammerobringer (Intern)",
-      "tribeLog": "Sporing av stamme inn/ut"
+      "tribeLog": "Sporing av stamme inn/ut",
+      "killAtt": "Angrep (ODA)",
+      "killDef": "Forsvar (ODD)",
+      "killSup": "Støtte (ODS)"
     },
     "settings": {
       "basicSettings": "Grunnleggende innstillinger",

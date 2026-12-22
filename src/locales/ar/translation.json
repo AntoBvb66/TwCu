@@ -1112,7 +1112,10 @@
       "barbarian": "غزو القرى البربرية (البربرية)",
       "selfConquer": "غزو القرية الذاتي (SelfConquer)",
       "internal": "الغزوات الداخلية للقبيلة (Internal)",
-      "tribeLog": "تتبّع الانضمام إلى القبيلة ومغادرتها"
+      "tribeLog": "تتبّع الانضمام إلى القبيلة ومغادرتها",
+      "killAtt": "الهجوم (ODA)",
+      "killDef": "الدفاع (ODD)",
+      "killSup": "الدعم (ODS)"
     },
     "settings": {
       "basicSettings": "الإعدادات الأساسية",

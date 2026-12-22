@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Urmărirea intrărilor/ieșirilor din trib",
+      "killAtt": "Atac (ODA)",
+      "killDef": "Apărare (ODD)",
+      "killSup": "Sprijin (ODS)",
       "gains": "Cuceriri de sate (câștiguri)",
       "losses": "Pierderi de sate (pierderi)",
       "barbarian": "Cuceriri de sate barbare (Barbarian)",

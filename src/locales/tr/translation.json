@@ -1112,7 +1112,10 @@
       "barbarian": "Barbar Köyü Fetihleri (Barbarian)",
       "selfConquer": "Kendi Köyünü Fetih (SelfConquer)",
       "internal": "Klan İçi Fetihler (Internal)",
-      "tribeLog": "Klan Giriş-Çıkış Takibi"
+      "tribeLog": "Klan Giriş-Çıkış Takibi",
+      "killAtt": "Saldırı Takibi",
+      "killDef": "Savunma Takibi",
+      "killSup": "Destek Takibi"
     },
     "settings": {
       "basicSettings": "Temel Ayarlar",

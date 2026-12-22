@@ -1112,7 +1112,10 @@
       "barbarian": "Conquistas de Bárbaros (Bárbaros)",
       "selfConquer": "Autoconquista (SelfConquer)",
       "internal": "Conquistas Internas de Tribu (Internas)",
-      "tribeLog": "Seguimiento de entradas/salidas de tribu"
+      "tribeLog": "Seguimiento de entradas/salidas de tribu",
+      "killAtt": "Ataque (ODA)",
+      "killDef": "Defensa (ODD)",
+      "killSup": "Apoyo (ODS)"
     },
     "settings": {
       "basicSettings": "Ajustes Básicos",

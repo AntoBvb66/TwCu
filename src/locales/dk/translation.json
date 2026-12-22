@@ -1112,7 +1112,10 @@
       "barbarian": "Erobring af barbarlandsbyer (barbarer)",
       "selfConquer": "Egen landsbyerobring (SelfConquer)",
       "internal": "Interne stammeerobringer (internt)",
-      "tribeLog": "Sporing af stamme ind/ud"
+      "tribeLog": "Sporing af stamme ind/ud",
+      "killAtt": "Angreb (ODA)",
+      "killDef": "Forsvar (ODD)",
+      "killSup": "Støtte (ODS)"
     },
     "settings": {
       "basicSettings": "Grundlæggende indstillinger",

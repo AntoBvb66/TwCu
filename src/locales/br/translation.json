@@ -1112,7 +1112,10 @@
       "barbarian": "Conquistas de Aldeias Bárbaras (Bárbaro)",
       "selfConquer": "Conquista Própria de Aldeia (SelfConquer)",
       "internal": "Conquistas Internas da Tribo (Interno)",
-      "tribeLog": "Rastreamento de entrada/saída da tribo"
+      "tribeLog": "Rastreamento de entrada/saída da tribo",
+      "killAtt": "Ataque (ODA)",
+      "killDef": "Defesa (ODD)",
+      "killSup": "Apoio (ODS)"
     },
     "settings": {
       "basicSettings": "Configurações Básicas",

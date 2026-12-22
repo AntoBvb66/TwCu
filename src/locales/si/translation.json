@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Sledenje vstopom/izstopom iz plemena",
+      "killAtt": "Napad (ODA)",
+      "killDef": "Obramba (ODD)",
+      "killSup": "Podpora (ODS)",
       "gains": "Osvojitve vasi (pridobitve)",
       "losses": "Izgube vasi (izgube)",
       "barbarian": "Osvojitve barbarskih vasi (Barbarian)",

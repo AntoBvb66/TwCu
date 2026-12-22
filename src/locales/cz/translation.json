@@ -1112,7 +1112,10 @@
       "barbarian": "Dobytí barbarských vesnic (barbaři)",
       "selfConquer": "Vlastní dobytí vesnice (SelfConquer)",
       "internal": "Interní dobytí kmene (interní)",
-      "tribeLog": "Sledování vstupu/odchodu z kmene"
+      "tribeLog": "Sledování vstupu/odchodu z kmene",
+      "killAtt": "Útok (ODA)",
+      "killDef": "Obrana (ODD)",
+      "killSup": "Podpora (ODS)"
     },
     "settings": {
       "basicSettings": "Základní nastavení",

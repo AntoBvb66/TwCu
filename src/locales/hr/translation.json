@@ -1113,6 +1113,9 @@
     },
     "filters": {
       "tribeLog": "Praćenje ulaska/izlaska iz plemena",
+      "killAtt": "Napad (ODA)",
+      "killDef": "Obrana (ODD)",
+      "killSup": "Podrška (ODS)",
       "gains": "Osvajanja sela (dobici)",
       "losses": "Gubici sela (gubici)",
       "barbarian": "Osvajanja barbarskih sela (Barbarian)",
