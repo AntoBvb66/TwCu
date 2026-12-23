@@ -934,15 +934,15 @@ const validateAndAddHighlight = async (cIndex, config) => {
                       </select>
                     </div>
 
-                    {/* --- BİLDİRİM TÜRÜ SEÇİMİ (GÖRSEL / YAZI) --- */}
+                    {/* --- BİLDİRİM TÜRÜ SEÇİMİ (GÖRSEL / İKİSİ / YAZI) --- */}
                     <div className="form-group">
                       <label>{t('settings.notificationTypeLabel') || "Bildirim Türü"}</label>
-                      <div style={{ display: 'flex', gap: '10px' }}>
+                      <div style={{ display: 'flex', gap: '6px' }}>
                         <button
                           type="button"
                           onClick={() => updateConfig(cIndex, 'globalSettings', 'notificationType', 'image')}
                           style={{
-                            flex: 1, padding: '10px', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s',
+                            flex: '1 1 0', minWidth: 0, padding: '10px 4px', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s',
                             backgroundColor: config.globalSettings.notificationType === 'image' ? 'var(--danger-solid)' : 'var(--surface-3)',
                             border: config.globalSettings.notificationType === 'image' ? '1px solid var(--danger-solid)' : '1px solid var(--line-2)',
                             color: config.globalSettings.notificationType === 'image' ? '#fff' : 'var(--text-3)',
@@ -954,9 +954,24 @@ const validateAndAddHighlight = async (cIndex, config) => {
                         </button>
                         <button
                           type="button"
+                          onClick={() => updateConfig(cIndex, 'globalSettings', 'notificationType', 'both')}
+                          style={{
+                            flex: '1 0 auto', padding: '10px 4px', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s',
+                            backgroundColor: config.globalSettings.notificationType === 'both' ? 'var(--danger-solid)' : 'var(--surface-3)',
+                            border: config.globalSettings.notificationType === 'both' ? '1px solid var(--danger-solid)' : '1px solid var(--line-2)',
+                            color: config.globalSettings.notificationType === 'both' ? '#fff' : 'var(--text-3)',
+                            display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '4px'
+                          }}
+                          title={t('settings.typeBoth')}
+                          aria-label={t('settings.typeBoth')}
+                        >
+                          <IconImage /><span aria-hidden="true">+</span><IconText />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => updateConfig(cIndex, 'globalSettings', 'notificationType', 'text')}
                           style={{
-                            flex: 1, padding: '10px', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s',
+                            flex: '1 1 0', minWidth: 0, padding: '10px 4px', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s',
                             backgroundColor: config.globalSettings.notificationType === 'text' || !config.globalSettings.notificationType ? 'var(--danger-solid)' : 'var(--surface-3)',
                             border: config.globalSettings.notificationType === 'text' || !config.globalSettings.notificationType ? '1px solid var(--danger-solid)' : '1px solid var(--line-2)',
                             color: config.globalSettings.notificationType === 'text' || !config.globalSettings.notificationType ? '#fff' : 'var(--text-3)',

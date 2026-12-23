@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Slett skyoppføring",
       "notificationTypeLabel": "Varseltyper",
       "typeImage": "Bildevarsel",
+      "typeBoth": "Bilde + tekst",
       "typeText": "Tekstvarsel"
     },
     "targets": {

@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Excluir registro na nuvem",
       "notificationTypeLabel": "Tipos de notificação",
       "typeImage": "Notificação com imagem",
+      "typeBoth": "Imagem + texto",
       "typeText": "Notificação de texto"
     },
     "targets": {

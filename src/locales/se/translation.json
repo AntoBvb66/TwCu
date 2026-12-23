@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "Radera molnpost",
       "notificationTypeLabel": "Aviseringstyper",
       "typeImage": "Bildavisering",
+      "typeBoth": "Bild + text",
       "typeText": "Textavisering",
       "basicSettings": "Grundinställningar",
       "profileNameLabel": "Profilnamn (smeknamn / användarnamn)",

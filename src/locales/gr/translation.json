@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Διαγραφή εγγραφής cloud",
       "notificationTypeLabel": "Τύποι ειδοποιήσεων",
       "typeImage": "Ειδοποίηση με εικόνα",
+      "typeBoth": "Εικόνα + κείμενο",
       "typeText": "Ειδοποίηση κειμένου"
     },
     "targets": {

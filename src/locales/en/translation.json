@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Delete Cloud Record",
       "notificationTypeLabel": "Notification Types",
       "typeImage": "Image Notification",
+      "typeBoth": "Image + text",
       "typeText": "Text Notification"
     },
     "targets": {

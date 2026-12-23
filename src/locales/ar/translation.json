@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "حذف السجل السحابي",
       "notificationTypeLabel": "أنواع الإشعارات",
       "typeImage": "إشعار بصورة",
+      "typeBoth": "صورة + نص",
       "typeText": "إشعار نصّي"
     },
     "targets": {

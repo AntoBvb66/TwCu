@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Smazat záznam v cloudu",
       "notificationTypeLabel": "Typy oznámení",
       "typeImage": "Obrázkové oznámení",
+      "typeBoth": "Obrázek + text",
       "typeText": "Textové oznámení"
     },
     "targets": {

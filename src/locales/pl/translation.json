@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Usuń wpis w chmurze",
       "notificationTypeLabel": "Rodzaje powiadomień",
       "typeImage": "Powiadomienie graficzne",
+      "typeBoth": "Obraz + tekst",
       "typeText": "Powiadomienie tekstowe"
     },
     "targets": {

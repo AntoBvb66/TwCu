@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Cloudrecord verwijderen",
       "notificationTypeLabel": "Meldingstypen",
       "typeImage": "Melding met afbeelding",
+      "typeBoth": "Afbeelding + tekst",
       "typeText": "Tekstmelding"
     },
     "targets": {

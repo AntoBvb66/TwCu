@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Cloud-Iitrag lösche",
       "notificationTypeLabel": "Benachrichtigungs-Arte",
       "typeImage": "Bild-Benachrichtigung",
+      "typeBoth": "Bild + Text",
       "typeText": "Text-Benachrichtigung"
     },
     "targets": {

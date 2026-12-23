@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "Obriši zapis u oblaku",
       "notificationTypeLabel": "Vrste obavijesti",
       "typeImage": "Obavijest sa slikom",
+      "typeBoth": "Slika + tekst",
       "typeText": "Tekstualna obavijest",
       "basicSettings": "Osnovne postavke",
       "profileNameLabel": "Naziv profila (nadimak / korisničko ime)",

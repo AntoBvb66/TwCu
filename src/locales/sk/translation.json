@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "Vymazať cloudový záznam",
       "notificationTypeLabel": "Typy oznámení",
       "typeImage": "Obrázkové oznámenie",
+      "typeBoth": "Obrázok + text",
       "typeText": "Textové oznámenie",
       "basicSettings": "Základné nastavenia",
       "profileNameLabel": "Názov profilu (prezývka / používateľ)",

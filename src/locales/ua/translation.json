@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "Видалити хмарний запис",
       "notificationTypeLabel": "Типи сповіщень",
       "typeImage": "Сповіщення із зображенням",
+      "typeBoth": "Зображення + текст",
       "typeText": "Текстове сповіщення",
       "basicSettings": "Основні налаштування",
       "profileNameLabel": "Ім'я профілю (нік / користувач)",

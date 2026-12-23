@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "ลบข้อมูลบนคลาวด์",
       "notificationTypeLabel": "ประเภทการแจ้งเตือน",
       "typeImage": "การแจ้งเตือนแบบรูปภาพ",
+      "typeBoth": "รูปภาพ + ข้อความ",
       "typeText": "การแจ้งเตือนแบบข้อความ",
       "basicSettings": "การตั้งค่าพื้นฐาน",
       "profileNameLabel": "ชื่อโปรไฟล์ (ชื่อเล่น / ชื่อผู้ใช้)",

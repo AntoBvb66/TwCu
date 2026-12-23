@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Elimina record cloud",
       "notificationTypeLabel": "Tipi di notifica",
       "typeImage": "Notifica con immagine",
+      "typeBoth": "Immagine + testo",
       "typeText": "Notifica di testo"
     },
     "targets": {

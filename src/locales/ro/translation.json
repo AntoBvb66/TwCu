@@ -1127,6 +1127,7 @@
       "remoteDeleteToggle": "Șterge înregistrarea din cloud",
       "notificationTypeLabel": "Tipuri de notificări",
       "typeImage": "Notificare cu imagine",
+      "typeBoth": "Imagine + text",
       "typeText": "Notificare text",
       "basicSettings": "Setări de bază",
       "profileNameLabel": "Nume profil (nick / utilizator)",

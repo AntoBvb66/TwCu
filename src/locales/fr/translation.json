@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Supprimer l'enregistrement cloud",
       "notificationTypeLabel": "Types de notification",
       "typeImage": "Notification image",
+      "typeBoth": "Image + texte",
       "typeText": "Notification texte"
     },
     "targets": {

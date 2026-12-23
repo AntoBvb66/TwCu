@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Slet skyoptegnelse",
       "notificationTypeLabel": "Notifikationstyper",
       "typeImage": "Billednotifikation",
+      "typeBoth": "Billede + tekst",
       "typeText": "Tekstnotifikation"
     },
     "targets": {

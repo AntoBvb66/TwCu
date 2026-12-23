@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Bulut Kaydı Silme",
       "notificationTypeLabel": "Bildirim Türü",
       "typeImage": "Görsel Bildirim",
+      "typeBoth": "Görsel + Metin",
       "typeText": "Metin Bildirimi"
     },
     "targets": {

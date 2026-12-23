@@ -1139,6 +1139,7 @@
       "remoteDeleteToggle": "Cloud-Eintrag löschen",
       "notificationTypeLabel": "Benachrichtigungsarten",
       "typeImage": "Bild-Benachrichtigung",
+      "typeBoth": "Bild + Text",
       "typeText": "Text-Benachrichtigung"
     },
     "targets": {
