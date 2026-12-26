@@ -161,6 +161,9 @@ const defaultPeriodicReports = {
   dailyReport: false,
   weeklyReport: false,
   worldOverview: true,
+  tribeMap: false,      // ilk 20 klanın haritası (günlük / haftalık raporla)
+  playerMap: false,     // ilk 20 oyuncunun haritası
+  mapVideo: false,      // 7 günün hareketli klan haritası (yalnız haftalık raporla)
   dailyTime: '00:00',   // günlük rapor bu saatte gelir, son 24 saati kapsar
   weeklyDay: 0,         // 0 = Pazartesi … 6 = Pazar
   weeklyTime: '00:00'   // haftalık rapor seçilen gün bu saatte gelir, son 7 günü kapsar
@@ -189,7 +192,9 @@ const limitFields = [
 ];
 const quietModes = ['digest', 'silent', 'skip'];
 
-const periodicReportKeys = ['hourlyReport', 'dailyReport', 'weeklyReport', 'worldOverview'];
+const periodicReportKeys = ['hourlyReport', 'dailyReport', 'weeklyReport', 'worldOverview', 'tribeMap', 'playerMap', 'mapVideo'];
+// Yalnız günlük / haftalık rapora eklenenler
+const reportExtraKeys = ['worldOverview', 'tribeMap', 'playerMap'];
 
 const scheduleRowStyle = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', margin: '-4px 0 4px 52px' };
 
@@ -1256,7 +1261,8 @@ const validateAndAddHighlight = async (cIndex, config) => {
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         {periodicReportKeys.map(key => {
-                          const disabled = key === 'worldOverview' && !pr.dailyReport && !pr.weeklyReport;
+                          const disabled = key === 'mapVideo' ? !pr.weeklyReport
+                            : reportExtraKeys.includes(key) && !pr.dailyReport && !pr.weeklyReport;
                           return (
                             <label key={key} className="modern-toggle" style={{ opacity: disabled ? 0.5 : 1 }}>
                               <input

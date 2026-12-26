@@ -119,6 +119,25 @@ export const fetchWorldTable = async (worldId, table) => {
     }
 };
 
+/**
+ * Son fetihler (harita yıldızları): [{ villageId, newId, oldId, oldTag }], köy başına dönemin net farkı.
+ * Dünya için kayıt tutulmuyorsa null döner.
+ */
+export const fetchRecentConquers = async (worldId, hours) => {
+    const res = await fetch(`${API_BASE}/${worldId}/fetihler/${hours}`, { headers: NGROK_HEADERS });
+    if (!res.ok) throw new Error(`Sunucu ${res.status} döndü (fetihler)`);
+    const json = await res.json();
+    if (json.hata) throw new Error(json.hata);
+    if (!json.kayitli) return null;
+    const byVillage = new Map();
+    (json.fetihler || []).forEach(([villageId, , newId, oldId, oldTag]) => {
+        const first = byVillage.get(villageId);
+        if (first) first.newId = newId;
+        else byVillage.set(villageId, { villageId, newId, oldId, oldTag });
+    });
+    return [...byVillage.values()].filter(c => c.newId !== c.oldId);
+};
+
 const readPersistedSmall = (worldId) => {
     const all = storage.get(LS_SMALL, {});
     const meta = storage.get(LS_META, {});

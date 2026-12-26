@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import storage from '../utils/storage';
-import { fetchWorldData, extractWorldId, cleanWorldUrl, decodeTW, bumpStat } from '../utils/twApi';
+import { fetchWorldData, extractWorldId, cleanWorldUrl, decodeTW, bumpStat, fetchRecentConquers } from '../utils/twApi';
 import './MapGenerator.css';
 
 // === 25 ÖZEL RENK PALETİ ===
@@ -125,6 +125,18 @@ const hslToHex = (h, s, l) => {
 };
 
 
+// Fetih yıldızı: beyaz kenarlı = oyuncudan, küçük = barbardan
+const drawStar = (ctx, x, y, r, fill, stroke, lineWidth) => {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const b = i % 2 === 0 ? r : r * 0.45;
+        ctx.lineTo(x + b * Math.sin(i * Math.PI / 5), y - b * Math.cos(i * Math.PI / 5));
+    }
+    ctx.closePath();
+    ctx.lineWidth = lineWidth; ctx.strokeStyle = stroke; ctx.stroke();
+    ctx.fillStyle = fill; ctx.fill();
+};
+
 const MapGenerator = () => {
     const { t } = useTranslation();
 
@@ -133,8 +145,12 @@ const MapGenerator = () => {
 
     const [settings, setSettings] = useState({
         zoom: 100, centerX: 500, centerY: 500, markersOnly: false, showAbandons: true,
-        largerMarkers: false, bgColor: '#000000', dullBg: false, showGrid: true, showContinentNums: true
+        largerMarkers: false, bgColor: '#000000', dullBg: false, showGrid: true, showContinentNums: true,
+        conquerHours: 0
     });
+    const [legend, setLegend] = useState([]);
+    const [mapNote, setMapNote] = useState("");
+    const [mapReady, setMapReady] = useState(false);
 
     const [tribes, setTribes] = useState([]);
     const [tribeSearch, setTribeSearch] = useState("");
@@ -213,7 +229,7 @@ const MapGenerator = () => {
                 const y = parseInt(item[3]);
                 const pid = parseInt(item[4]);
 
-                villages.push({ x, y, pid });
+                villages.push({ id: String(item[0]), x, y, pid });
 
                 if (pid !== 0 && playersDb[pid]) {
                     const tid = playersDb[pid].tribeId;
@@ -310,13 +326,25 @@ const MapGenerator = () => {
         return t.name.toLocaleLowerCase('tr-TR').includes(searchLower) || t.tag.toLocaleLowerCase('tr-TR').includes(searchLower);
     });
 
-    const generateMap = () => {
+    const generateMap = async () => {
         bumpStat('maps');
+        const worldId = extractWorldId(cleanWorldUrl(worldUrl));
+        let conquers = [];
+        setMapNote("");
+        if (settings.conquerHours && worldId) {
+            try {
+                conquers = await fetchRecentConquers(worldId, settings.conquerHours);
+                if (!conquers) { conquers = []; setMapNote(t('mapGenerator.conquers.notTracked')); }
+                else if (!conquers.length) setMapNote(t('mapGenerator.conquers.none'));
+            } catch {
+                setMapNote(t('mapGenerator.conquers.error'));
+            }
+        }
 
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        const { villages, playersDb } = mapData.current;
+        const { villages, playersDb, tribesDb } = mapData.current;
         const { zoom, centerX, centerY, bgColor, showGrid, showContinentNums, showAbandons, largerMarkers, dullBg, markersOnly } = settings;
 
         const width = canvas.width; const height = canvas.height;
@@ -388,6 +416,40 @@ const MapGenerator = () => {
             if (color) { ctx.fillStyle = color; ctx.fillRect(v.x, v.y, markerSize, markerSize); }
         });
 
+        // Yeni alınan köyler: yalnız işaretli oyuncu / klanlar (hiçbiri seçili değilse hepsi)
+        const gained = {};
+        if (conquers.length) {
+            const villageById = new Map(villages.map(v => [v.id, v]));
+            const anySelected = Object.keys(playerColors).length > 0 || Object.keys(tribeColors).length > 0;
+            const baseR = conquers.length > 300 ? 5 : conquers.length > 80 ? 7 : 9;
+            const stars = [];
+            conquers.forEach(c => {
+                const v = villageById.get(c.villageId);
+                const owner = playersDb[parseInt(c.newId)];
+                if (!v || !owner) return;
+                const nameKey = owner.name.toLocaleLowerCase('tr-TR');
+                const byPlayer = playerColors[nameKey];
+                const byTribe = tribeColors[owner.tribeId];
+                if (anySelected && !byPlayer && !byTribe) return;
+                // Klan içi el değiştirme klanın kazancı değildir
+                if (!byPlayer && byTribe && tribesDb[owner.tribeId]?.tag === decodeTW(c.oldTag)) return;
+                const key = byPlayer ? `p${nameKey}` : `t${owner.tribeId}`;
+                gained[key] = (gained[key] || 0) + 1;
+                stars.push({ v, color: byPlayer || byTribe || '#fbbf24', barb: c.oldId === '0' });
+            });
+            stars.sort((a, b) => Number(b.barb) - Number(a.barb)).forEach(s => {
+                const r = (s.barb ? baseR - 2 : baseR) / scale;
+                drawStar(ctx, s.v.x + markerSize / 2, s.v.y + markerSize / 2, r, s.color,
+                    s.barb ? '#000000' : '#ffffff', (s.barb ? 2 : 3) / scale);
+            });
+        }
+
+        setLegend([
+            ...Object.entries(playerCentersMap).map(([k, p]) => ({ key: `p${k}`, label: p.name, color: p.color, count: p.count })),
+            ...Object.entries(tribeCentersMap).map(([k, tc]) => ({ key: `t${k}`, label: `[${tc.tag}]`, color: tc.color, count: tc.count }))
+        ].map(l => ({ ...l, gained: gained[l.key] || 0 })).sort((a, b) => b.count - a.count));
+        setMapReady(true);
+
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = `bold ${16 / scale}px Arial`;
@@ -434,6 +496,18 @@ const MapGenerator = () => {
         });
 
         ctx.restore();
+    };
+
+    const downloadMap = () => {
+        canvasRef.current?.toBlob(blob => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${extractWorldId(cleanWorldUrl(worldUrl)) || 'map'}-${new Date().toISOString().slice(0, 10)}.png`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
     };
 
     return (
@@ -498,6 +572,16 @@ const MapGenerator = () => {
                                 <tr>
                                     <td><label className="mg-check-label" htmlFor="mg-showContinentNums">{t('mapGenerator.settings.showContinentNums')}</label></td>
                                     <td><input id="mg-showContinentNums" type="checkbox" checked={settings.showContinentNums} onChange={e => setSettings({ ...settings, showContinentNums: e.target.checked })} /></td>
+                                </tr>
+                                <tr>
+                                    <td><label className="mg-check-label" htmlFor="mg-conquers">{t('mapGenerator.conquers.label')}</label></td>
+                                    <td>
+                                        <select id="mg-conquers" className="mg-input" value={settings.conquerHours} onChange={e => setSettings({ ...settings, conquerHours: Number(e.target.value) })}>
+                                            <option value={0}>{t('mapGenerator.conquers.off')}</option>
+                                            <option value={24}>{t('mapGenerator.conquers.day')}</option>
+                                            <option value={168}>{t('mapGenerator.conquers.week')}</option>
+                                        </select>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -583,6 +667,22 @@ const MapGenerator = () => {
                     <div className="mg-canvas-container">
                         <canvas ref={canvasRef} width="1000" height="1000" style={{ maxWidth: '100%', height: 'auto', display: 'block' }}></canvas>
                     </div>
+                    {mapNote && <p className="mg-note">{mapNote}</p>}
+                    {mapReady && (
+                        <button className="mg-btn mg-btn-inline" onClick={downloadMap} style={{ marginTop: '10px' }}>{t('mapGenerator.downloadBtn')}</button>
+                    )}
+                    {legend.length > 0 && (
+                        <ul className="mg-legend">
+                            {legend.map(l => (
+                                <li key={l.key}>
+                                    <span className="mg-legend-dot" style={{ backgroundColor: l.color }}></span>
+                                    <span className="mg-legend-name" title={l.label}>{l.label}</span>
+                                    <span>{l.count}</span>
+                                    {l.gained > 0 && <span className="mg-legend-gain">★ +{l.gained}</span>}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
             </div>
         </div>
