@@ -6,6 +6,9 @@ import { db } from "../firebase";
 import { useTranslation } from 'react-i18next'; // i18n import edildi
 import storage from '../utils/storage';
 import { fetchWorldData, extractWorldId, cleanWorldUrl, cleanString } from '../utils/twApi';
+import { findIncomplete, watchPayload } from '../utils/watchSettings';
+import { intlLocale } from '../utils/format';
+import { AreaWatch, WarReports } from '../components/WatchCards';
 import './NotificationSettings.css';
 
 const IconGains = () => (
@@ -160,6 +163,7 @@ const defaultPeriodicReports = {
   hourlyReport: false,
   dailyReport: false,
   weeklyReport: false,
+  dailyGrowth: true,    // günlük rapora takip edilenlerin puan / saldırı / savunma / destek artışı
   worldOverview: true,
   tribeMap: false,      // ilk 20 klanın haritası (günlük / haftalık raporla)
   playerMap: false,     // ilk 20 oyuncunun haritası
@@ -192,7 +196,7 @@ const limitFields = [
 ];
 const quietModes = ['digest', 'silent', 'skip'];
 
-const periodicReportKeys = ['hourlyReport', 'dailyReport', 'weeklyReport', 'worldOverview', 'tribeMap', 'playerMap', 'mapVideo'];
+const periodicReportKeys = ['hourlyReport', 'dailyReport', 'weeklyReport', 'dailyGrowth', 'worldOverview', 'tribeMap', 'playerMap', 'mapVideo'];
 // Yalnız günlük / haftalık rapora eklenenler
 const reportExtraKeys = ['worldOverview', 'tribeMap', 'playerMap'];
 
@@ -238,15 +242,11 @@ const timeZoneLabel = (tz) => {
   }
 };
 
-// Panel dil kodları → Intl yerel ayarı (gün adları için)
-const intlLocales = { cz: 'cs', dk: 'da', gr: 'el', br: 'pt-BR', se: 'sv', si: 'sl', ch: 'de-CH', ua: 'uk' };
-
 // Pazartesiden başlayarak 7 gün adı (1 Ocak 2024 Pazartesi)
 const weekdayNames = (lang) => {
-  const code = (lang || 'tr').split('-')[0];
   let fmt;
   try {
-    fmt = new Intl.DateTimeFormat(intlLocales[code] || code, { weekday: 'long', timeZone: 'UTC' });
+    fmt = new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'long', timeZone: 'UTC' });
   } catch {
     fmt = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
   }
@@ -301,6 +301,9 @@ const createEmptyConfig = () => ({
   // Alt sınırlar ve sessiz saatler
   notificationRules: { ...defaultNotificationRules },
 
+  // Bölge takibi ve otomatik savaş raporu
+  areaWatch: [],
+  warReports: []
 });
 
 const NotificationSettings = () => {
@@ -346,6 +349,11 @@ const NotificationSettings = () => {
       if (subField) return { ...c, [field]: { ...c[field], [subField]: value } };
       return { ...c, [field]: value };
     }));
+  };
+
+  // Kart listeleri: change, listeyi alıp yenisini döndürür
+  const updateList = (cIndex, field, change) => {
+    setConfigs(prev => prev.map((c, i) => i === cIndex ? { ...c, [field]: change(c[field] || []) } : c));
   };
 
   const toggleSecret = (id) => setShowSecrets(prev => ({ ...prev, [id]: !prev[id] }));
@@ -684,8 +692,10 @@ const validateAndAddHighlight = async (cIndex, config) => {
     },
 
     // ── Alt sınırlar ve sessiz saatler ──
-    notification_rules: { ...defaultNotificationRules, ...(config.notificationRules || {}) }
+    notification_rules: { ...defaultNotificationRules, ...(config.notificationRules || {}) },
 
+    // ── Bölge takibi ve otomatik savaş raporu ──
+    ...watchPayload(config)
   });
 
   const handleSave = async () => {
@@ -709,6 +719,12 @@ const validateAndAddHighlight = async (cIndex, config) => {
       if (!specialId || specialId === "[EMPTY]") {
         // Profil adını değişken olarak gönderiyoruz
         alert(t('alerts.specialIdEmpty', { name: profileName }));
+        return;
+      }
+
+      const incomplete = findIncomplete(config);
+      if (incomplete) {
+        alert(`${profileName} · ${t(incomplete === 'area' ? 'area.bad' : 'war.empty')}`);
         return;
       }
 
@@ -1262,6 +1278,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         {periodicReportKeys.map(key => {
                           const disabled = key === 'mapVideo' ? !pr.weeklyReport
+                            : key === 'dailyGrowth' ? !pr.dailyReport
                             : reportExtraKeys.includes(key) && !pr.dailyReport && !pr.weeklyReport;
                           return (
                             <label key={key} className="modern-toggle" style={{ opacity: disabled ? 0.5 : 1 }}>
@@ -1339,6 +1356,20 @@ const validateAndAddHighlight = async (cIndex, config) => {
                     </div>
                   );
                 })()}
+
+                {/* === OTOMATİK SAVAŞ RAPORU VE BÖLGE TAKİBİ === */}
+                <WarReports
+                  value={config.warReports || []}
+                  onChange={(change) => updateList(cIndex, 'warReports', change)}
+                  worldUrl={config.globalSettings.worldUrl}
+                  dailyTime={config.periodicReports?.dailyTime || '00:00'}
+                  onDailyTime={(time) => updateConfig(cIndex, 'periodicReports', 'dailyTime', time)}
+                  timeZone={config.periodicReports?.timezone || browserTimeZone()}
+                />
+                <AreaWatch
+                  value={config.areaWatch || []}
+                  onChange={(change) => updateList(cIndex, 'areaWatch', change)}
+                />
 
                 {/* === YENİ: FULL TAKİP & KITA TAKİBİ BİRLEŞİK BLOK === */}
                 <div className="section-block" style={{ border: '1px solid #ff4d4d', backgroundColor: 'rgba(255, 77, 77, 0.05)' }}>

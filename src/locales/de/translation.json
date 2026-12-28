@@ -23,7 +23,8 @@
       "clanTroop": "Stammesoperationsplaner (Erweitert)",
       "fastSupport": "Schnellunterstützungsplanung",
       "scavengingPlanner": "Plündungszeitenrechner",
-      "notificationSettings": "Benachrichtigungseinstellungen"
+      "notificationSettings": "Benachrichtigungseinstellungen",
+      "search": "Suche & Verlauf"
     },
     "toggle": "Menü öffnen/schließen",
     "expand": "Ausklappen",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Benachrichtigungseinstellungen",
         "desc": "Lege fest, wie Benachrichtigungen angezeigt werden."
+      },
+      "search": {
+        "title": "Suche & Verlauf",
+        "desc": "Finden Sie Spieler und Stämme, sehen Sie Entwicklung, Eroberungen und frühere Namen und vergleichen Sie zwei Seiten."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Beispiel: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Noch kein Kontinent hinzugefügt."
+    },
+    "area": {
+      "title": "Gebietsüberwachung",
+      "desc": "Meldet Dörfer, die rund um die angegebene Koordinate neu als Barbarendorf erscheinen oder zum Barbarendorf werden. Die erste Prüfung speichert nur den aktuellen Stand.",
+      "coord": "Koordinate",
+      "minutes": "Prüfen alle (Min.)",
+      "minPoints": "Min. Punkte",
+      "add": "Gebiet hinzufügen",
+      "bad": "Gebietsüberwachung: Geben Sie die Koordinate wie 500|500 ein und wählen Sie mindestens eine Benachrichtigung.",
+      "radius": "Entfernung",
+      "newBarb": "Neues Barbarendorf",
+      "turnedBarb": "Wurde zum Barbarendorf",
+      "conquests": "Eroberung in der Nähe",
+      "pointDrop": "Punktverlust in der Nähe"
+    },
+    "war": {
+      "title": "Automatischer Kriegsbericht",
+      "desc": "Sendet ein Diagramm, das die eroberten Dörfer und den Zuwachs beider Seiten vergleicht. Mehrere Stämme mit Komma trennen.",
+      "sideA": "Erste Seite",
+      "sideB": "Zweite Seite",
+      "daily": "Jeden Tag",
+      "hourly": "Jede Stunde, nur wenn etwas passiert ist",
+      "add": "Krieg hinzufügen",
+      "notFound": "Auf dieser Welt nicht gefunden: {{names}}",
+      "empty": "Kriegsbericht: Geben Sie beide Seiten ein und wählen Sie täglich oder stündlich."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Zuwächse",
+      "dailyGrowthDesc": "Teil des Tagesberichts · Zuwachs an Punkten, Angriff, Verteidigung und Unterstützung der verfolgten Spieler und Stämme in 24 Stunden"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Zum Operationsplan hinzufügen",
     "addFromList": "👉 Aus der Liste auswählen und hinzufügen",
     "invalidCoords": "Bitte gültige Start- und Zielkoordinaten eingeben (z. B. 500|500)"
+  },
+  "search": {
+    "title": "Suche & Verlauf",
+    "desc": "Finden Sie Spieler und Stämme, sehen Sie Entwicklung, Eroberungen und frühere Namen und vergleichen Sie zwei Seiten.",
+    "tabCards": "Spieler und Stämme",
+    "filter": "Name oder Stammeskürzel",
+    "hint": "Wählen Sie bis zu 4 aus der Liste; sie werden im selben Diagramm verglichen.",
+    "notArchived": "Für diese Welt wird kein Verlauf gespeichert. Die Aufzeichnung beginnt, sobald die Welt in den Benachrichtigungseinstellungen hinzugefügt wird.",
+    "unreachable": "Der Verlauf konnte nicht geladen werden. Bitte versuchen Sie es in ein paar Minuten erneut.",
+    "compare": "Vergleichen",
+    "table": "Als Tabelle anzeigen",
+    "lastConquests": "Letzte Eroberungen",
+    "w": {
+      "points": "Punkte",
+      "rank": "Rang",
+      "tribe": "Stamm",
+      "owner": "Besitzer",
+      "player": "Spieler",
+      "village": "Dorf",
+      "villages": "Dörfer",
+      "att": "Angriff",
+      "def": "Verteidigung",
+      "sup": "Unterstützung",
+      "members": "Mitglieder",
+      "domin": "Dominanz",
+      "wtaken": "Insgesamt erobert",
+      "wopp": "Vom Gegner",
+      "wother": "Von anderen Stämmen",
+      "wnone": "Von Stammeslosen",
+      "wbarb": "Barbaren",
+      "wint": "Stammesintern",
+      "wback": "Davon zurückerobert",
+      "wlost": "Verloren",
+      "total": "Gesamt",
+      "now": "Jetzt",
+      "inc": "Zuwachs",
+      "histtribe": "Stammesverlauf",
+      "oldnames": "Frühere Namen",
+      "lastact": "Letzter Zuwachs",
+      "nogrow": "seit {{n}} Tagen kein Wachstum",
+      "onlydef": "nur Verteidigung / Unterstützung gestiegen",
+      "noconq": "Keine Eroberungen in diesem Zeitraum.",
+      "none": "keine",
+      "alltime": "seit Weltbeginn",
+      "bulk": "Das Spiel aktualisiert diese Werte gesammelt, nicht live.",
+      "nomatch": "auf {{w}} nicht gefunden",
+      "samekind": "Pro Seite nur Stämme oder nur Spieler angeben.",
+      "kwar": "Krieg",
+      "khistory": "Dorfgeschichte",
+      "kgrowth": "Entwicklung",
+      "conqs": "Eroberungen",
+      "since": "Aufzeichnung seit {{t}}",
+      "servert": "Serverzeit",
+      "novillage": "Auf {{w}} gibt es kein solches Dorf.",
+      "data": "Daten: {{t}}",
+      "nohist": "Dafür gibt es noch nicht genug Daten. Aufzeichnung seit {{t}}.",
+      "noTribe": "Ohne Stamm"
+    }
   }
 }

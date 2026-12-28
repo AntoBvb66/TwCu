@@ -23,7 +23,8 @@
       "clanTroop": "Planejador de Operação de Tribo (Avançado)",
       "fastSupport": "Planejamento de Suporte Rápido",
       "scavengingPlanner": "Calculadora de Tempos de Saque",
-      "notificationSettings": "Configurações de notificação"
+      "notificationSettings": "Configurações de notificação",
+      "search": "Busca e histórico"
     },
     "toggle": "Abrir/fechar menu",
     "expand": "Expandir",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Configurações de notificação",
         "desc": "Personalize como as notificações são exibidas."
+      },
+      "search": {
+        "title": "Busca e histórico",
+        "desc": "Encontre jogadores e tribos, veja sua evolução, conquistas e nomes antigos, e compare dois lados."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Exemplo: 44",
       "continentPrefix": "Continente",
       "noContinentAdded": "Nenhum continente adicionado ainda."
+    },
+    "area": {
+      "title": "Vigilância de área",
+      "desc": "Avisa sobre aldeias que surgem como bárbaras ou viram bárbaras ao redor da coordenada indicada. A primeira verificação só registra a situação atual.",
+      "coord": "Coordenada",
+      "minutes": "Verificar a cada (min)",
+      "minPoints": "Pontos mín.",
+      "add": "Adicionar área",
+      "bad": "Vigilância de área: escreva a coordenada como 500|500 e escolha pelo menos uma notificação.",
+      "radius": "Distância",
+      "newBarb": "Nova aldeia bárbara",
+      "turnedBarb": "Virou bárbara",
+      "conquests": "Conquista próxima",
+      "pointDrop": "Perda de pontos próxima"
+    },
+    "war": {
+      "title": "Relatório de guerra automático",
+      "desc": "Envia um gráfico que compara as aldeias conquistadas e o crescimento dos dois lados. Separe várias tribos com vírgulas.",
+      "sideA": "Primeiro lado",
+      "sideB": "Segundo lado",
+      "daily": "Todos os dias",
+      "hourly": "A cada hora, só se algo aconteceu",
+      "add": "Adicionar guerra",
+      "notFound": "Não encontrado neste mundo: {{names}}",
+      "empty": "Relatório de guerra: escreva os dois lados e escolha diário ou por hora."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Aumentos",
+      "dailyGrowthDesc": "Adicionado ao relatório diário · pontos, ataque, defesa e apoio ganhos em 24 horas pelos jogadores e tribos acompanhados"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Adicionar ao plano de operação",
     "addFromList": "👉 Adicionar escolhendo da lista",
     "invalidCoords": "Digite coordenadas de origem e alvo válidas (ex. 500|500)"
+  },
+  "search": {
+    "title": "Busca e histórico",
+    "desc": "Encontre jogadores e tribos, veja sua evolução, conquistas e nomes antigos, e compare dois lados.",
+    "tabCards": "Jogadores e tribos",
+    "filter": "Nome ou tag da tribo",
+    "hint": "Escolha até 4 da lista; eles são comparados no mesmo gráfico.",
+    "notArchived": "Não é guardado histórico deste mundo. O registro começa quando o mundo é adicionado nas configurações de notificação.",
+    "unreachable": "Não foi possível carregar o histórico. Tente novamente em alguns minutos.",
+    "compare": "Comparar",
+    "table": "Mostrar como tabela",
+    "lastConquests": "Últimas conquistas",
+    "w": {
+      "points": "Pontos",
+      "rank": "Classificação",
+      "tribe": "Tribo",
+      "owner": "Dono",
+      "player": "Jogador",
+      "village": "Aldeia",
+      "villages": "Aldeias",
+      "att": "Ataque",
+      "def": "Defesa",
+      "sup": "Apoio",
+      "members": "Membros",
+      "domin": "Dominação",
+      "wtaken": "Total de tomadas",
+      "wopp": "Do adversário",
+      "wother": "De outras tribos",
+      "wnone": "De jogadores sem tribo",
+      "wbarb": "Bárbaras",
+      "wint": "Internas",
+      "wback": "Destas, recuperadas",
+      "wlost": "Perdidas",
+      "total": "Total",
+      "now": "Agora",
+      "inc": "Aumento",
+      "histtribe": "Histórico de tribos",
+      "oldnames": "Nomes anteriores",
+      "lastact": "Último crescimento",
+      "nogrow": "sem crescer há {{n}} dias",
+      "onlydef": "só subiu defesa / apoio",
+      "noconq": "Sem conquistas neste período.",
+      "none": "nenhuma",
+      "alltime": "desde o início do mundo",
+      "bulk": "O jogo atualiza estes números em bloco, não ao vivo.",
+      "nomatch": "não encontrado em {{w}}",
+      "samekind": "Em cada lado escreva só tribos ou só jogadores.",
+      "kwar": "Guerra",
+      "khistory": "Histórico da aldeia",
+      "kgrowth": "Evolução",
+      "conqs": "Conquistas",
+      "since": "Registros desde {{t}}",
+      "servert": "Hora do servidor",
+      "novillage": "Não existe essa aldeia em {{w}}.",
+      "data": "Dados: {{t}}",
+      "nohist": "Ainda não há registros suficientes. Registros desde {{t}}.",
+      "noTribe": "Sem tribo"
+    }
   }
 }

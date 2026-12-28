@@ -23,6 +23,7 @@ const ScavengingPlanner = lazy(() => import('./pages/ScavengingPlanner'));
 const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
+const Search = lazy(() => import('./pages/Search'));
 
 import './App.css';
 
@@ -70,6 +71,7 @@ const Home = () => {
             key: 'intel',
             title: t('home.categories.intel'),
             tools: [
+                { path: '/search', title: t('home.tools.search.title'), desc: t('home.tools.search.desc'), icon: '🔎' },
                 { path: '/map-generator', title: t('home.tools.mapGenerator.title'), desc: t('home.tools.mapGenerator.desc'), icon: '🌍' },
                 { path: '/map-analysis', title: t('home.tools.mapAnalysis.title'), desc: t('home.tools.mapAnalysis.desc'), icon: '🧭' },
                 { path: '/church-planner', title: t('home.tools.churchPlanner.title'), desc: t('home.tools.churchPlanner.desc'), icon: '⛪' },
@@ -139,6 +141,7 @@ function App() {
                         <Route path="/about" element={<About />} />
                         <Route path="/privacy" element={<Privacy />} />
                         <Route path="/building-times" element={<BuildingTimes />} />
+                        <Route path="/search" element={<Search />} />
                         <Route path="/map-analysis" element={<MapAnalysis />} />
                         <Route path="/map-generator" element={<MapGenerator />} />
                         <Route path="/production-data" element={<ProductionData />} />

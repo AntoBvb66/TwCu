@@ -89,6 +89,7 @@ const languages = [
         { path: '/production-data', label: t('menu.items.productionData'), icon: '⛏️', group: 'eco' },
         { path: '/coin-minter', label: t('menu.items.coinMinter'), icon: '💰', group: 'eco' },
 
+        { path: '/search', label: t('menu.items.search'), icon: '🔎', group: 'intel' },
         { path: '/map-generator', label: t('menu.items.mapGenerator'), icon: '🌍', group: 'intel' },
         { path: '/map-analysis', label: t('menu.items.mapAnalysis'), icon: '🧭', group: 'intel' },
         { path: '/church-planner', label: t('menu.items.churchPlanner'), icon: '⛪', group: 'intel' },

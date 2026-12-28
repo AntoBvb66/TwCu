@@ -23,7 +23,8 @@
       "clanTroop": "Planificator Operațiuni Trib (Avansat)",
       "fastSupport": "Planificator Sprijin Rapid",
       "scavengingPlanner": "Calculator Timpuri Jaf",
-      "notificationSettings": "Setări notificări"
+      "notificationSettings": "Setări notificări",
+      "search": "Căutare și istoric"
     },
     "toggle": "Deschide/închide meniul",
     "expand": "Extinde",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Setări notificări",
         "desc": "Personalizează modul de afișare a notificărilor."
+      },
+      "search": {
+        "title": "Căutare și istoric",
+        "desc": "Găsește jucători și triburi, vezi evoluția, cuceririle și numele lor vechi și compară două părți."
       }
     }
   },
@@ -1213,6 +1218,35 @@
       "placeholder": "Exemplu: 44",
       "continentPrefix": "Continent",
       "noContinentAdded": "Niciun continent adăugat încă."
+    },
+    "area": {
+      "title": "Supraveghere zonă",
+      "desc": "Anunță satele care apar ca barbare sau devin barbare în jurul coordonatei scrise. Prima verificare doar înregistrează situația actuală.",
+      "coord": "Coordonată",
+      "minutes": "Verificare la fiecare (min)",
+      "minPoints": "Puncte min.",
+      "add": "Adaugă zonă",
+      "bad": "Supraveghere zonă: scrie coordonata ca 500|500 și alege cel puțin o notificare.",
+      "radius": "Distanță",
+      "newBarb": "Sat barbar nou",
+      "turnedBarb": "A devenit barbar",
+      "conquests": "Cucerire în apropiere",
+      "pointDrop": "Pierdere de puncte în apropiere"
+    },
+    "war": {
+      "title": "Raport de război automat",
+      "desc": "Trimite un grafic care compară satele cucerite și creșterea ambelor părți. Separă mai multe triburi prin virgulă.",
+      "sideA": "Prima parte",
+      "sideB": "A doua parte",
+      "daily": "În fiecare zi",
+      "hourly": "În fiecare oră, doar dacă s-a întâmplat ceva",
+      "add": "Adaugă război",
+      "notFound": "Negăsit în această lume: {{names}}",
+      "empty": "Raport de război: scrie ambele părți și alege zilnic sau orar."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Creșteri",
+      "dailyGrowthDesc": "Adăugat la raportul zilnic · puncte, atac, apărare și sprijin câștigate în 24 de ore de jucătorii și triburile urmărite"
     }
   },
   "manualPlan": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Adaugă în planul de operațiune",
     "addFromList": "👉 Adaugă alegând din listă",
     "invalidCoords": "Introdu coordonate valide de sursă și țintă (ex. 500|500)"
+  },
+  "search": {
+    "title": "Căutare și istoric",
+    "desc": "Găsește jucători și triburi, vezi evoluția, cuceririle și numele lor vechi și compară două părți.",
+    "tabCards": "Jucători și triburi",
+    "filter": "Nume sau tag de trib",
+    "hint": "Alege până la 4 din listă; sunt comparate în același grafic.",
+    "notArchived": "Pentru această lume nu se păstrează istoric. Înregistrarea începe când lumea este adăugată în Setări notificări.",
+    "unreachable": "Istoricul nu a putut fi încărcat. Încearcă din nou în câteva minute.",
+    "compare": "Compară",
+    "table": "Afișează ca tabel",
+    "lastConquests": "Ultimele cuceriri",
+    "w": {
+      "points": "Puncte",
+      "rank": "Loc",
+      "tribe": "Trib",
+      "owner": "Proprietar",
+      "player": "Jucător",
+      "village": "Sat",
+      "villages": "Sate",
+      "att": "Atac",
+      "def": "Apărare",
+      "sup": "Sprijin",
+      "members": "Membri",
+      "domin": "Dominare",
+      "wtaken": "Cucerite în total",
+      "wopp": "De la adversar",
+      "wother": "De la alte triburi",
+      "wnone": "De la jucători fără trib",
+      "wbarb": "Barbare",
+      "wint": "Interne",
+      "wback": "Dintre care recucerite",
+      "wlost": "Pierdute",
+      "total": "Total",
+      "now": "Acum",
+      "inc": "Creștere",
+      "histtribe": "Istoric triburi",
+      "oldnames": "Nume anterioare",
+      "lastact": "Ultima creștere",
+      "nogrow": "fără creștere de {{n}} zile",
+      "onlydef": "a crescut doar apărarea / sprijinul",
+      "noconq": "Nicio cucerire în această perioadă.",
+      "none": "niciuna",
+      "alltime": "de la începutul lumii",
+      "bulk": "Jocul actualizează aceste cifre în bloc, nu în direct.",
+      "nomatch": "nu a fost găsit pe {{w}}",
+      "samekind": "Pe fiecare parte scrie doar triburi sau doar jucători.",
+      "kwar": "Război",
+      "khistory": "Istoricul satului",
+      "kgrowth": "Evoluție",
+      "conqs": "Cuceriri",
+      "since": "Înregistrări din {{t}}",
+      "servert": "Ora serverului",
+      "novillage": "Nu există acest sat pe {{w}}.",
+      "data": "Date: {{t}}",
+      "nohist": "Încă nu sunt destule înregistrări. Înregistrări din {{t}}.",
+      "noTribe": "Fără trib"
+    }
   }
 }

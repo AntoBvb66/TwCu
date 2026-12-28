@@ -23,7 +23,8 @@
       "clanTroop": "Stam Operatie Planner (Geavanceerd)",
       "fastSupport": "Snelle Ondersteuning Planning",
       "scavengingPlanner": "Plundertijd Calculator",
-      "notificationSettings": "Meldingsinstellingen"
+      "notificationSettings": "Meldingsinstellingen",
+      "search": "Zoeken & Geschiedenis"
     },
     "toggle": "Menu openen/sluiten",
     "expand": "Uitklappen",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Meldingsinstellingen",
         "desc": "Pas aan hoe meldingen worden weergegeven."
+      },
+      "search": {
+        "title": "Zoeken & Geschiedenis",
+        "desc": "Vind spelers en stammen, bekijk hun ontwikkeling, veroveringen en vroegere namen, en vergelijk twee kanten."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Voorbeeld: 44",
       "continentPrefix": "Continent",
       "noContinentAdded": "Nog geen continent toegevoegd."
+    },
+    "area": {
+      "title": "Gebiedsbewaking",
+      "desc": "Meldt dorpen die rond de opgegeven coördinaat nieuw als barbarendorp verschijnen of barbarendorp worden. De eerste controle legt alleen de huidige stand vast.",
+      "coord": "Coördinaat",
+      "minutes": "Controleer elke (min.)",
+      "minPoints": "Min. punten",
+      "add": "Gebied toevoegen",
+      "bad": "Gebiedsbewaking: schrijf de coördinaat als 500|500 en kies minstens één melding.",
+      "radius": "Afstand",
+      "newBarb": "Nieuw barbarendorp",
+      "turnedBarb": "Werd barbarendorp",
+      "conquests": "Verovering in de buurt",
+      "pointDrop": "Puntenverlies in de buurt"
+    },
+    "war": {
+      "title": "Automatisch oorlogsrapport",
+      "desc": "Stuurt een grafiek die de veroverde dorpen en de groei van beide kanten vergelijkt. Scheid meerdere stammen met komma's.",
+      "sideA": "Eerste kant",
+      "sideB": "Tweede kant",
+      "daily": "Elke dag",
+      "hourly": "Elk uur, alleen als er iets gebeurd is",
+      "add": "Oorlog toevoegen",
+      "notFound": "Niet gevonden op deze wereld: {{names}}",
+      "empty": "Oorlogsrapport: vul beide kanten in en kies dagelijks of per uur."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Groei",
+      "dailyGrowthDesc": "Toegevoegd aan het dagrapport · punten, aanval, verdediging en ondersteuning die de gevolgde spelers en stammen in 24 uur wonnen"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Toevoegen aan operatieplan",
     "addFromList": "👉 Toevoegen door uit de lijst te kiezen",
     "invalidCoords": "Voer geldige bron- en doelcoördinaten in (bijv. 500|500)"
+  },
+  "search": {
+    "title": "Zoeken & Geschiedenis",
+    "desc": "Vind spelers en stammen, bekijk hun ontwikkeling, veroveringen en vroegere namen, en vergelijk twee kanten.",
+    "tabCards": "Spelers en stammen",
+    "filter": "Naam of stamtag",
+    "hint": "Kies maximaal 4 uit de lijst; ze worden in dezelfde grafiek vergeleken.",
+    "notArchived": "Voor deze wereld wordt geen geschiedenis bijgehouden. De registratie start zodra de wereld in Meldingsinstellingen is toegevoegd.",
+    "unreachable": "De geschiedenis kon niet worden geladen. Probeer het over een paar minuten opnieuw.",
+    "compare": "Vergelijken",
+    "table": "Als tabel tonen",
+    "lastConquests": "Laatste veroveringen",
+    "w": {
+      "points": "Punten",
+      "rank": "Rang",
+      "tribe": "Stam",
+      "owner": "Eigenaar",
+      "player": "Speler",
+      "village": "Dorp",
+      "villages": "Dorpen",
+      "att": "Aanval",
+      "def": "Verdediging",
+      "sup": "Ondersteuning",
+      "members": "Leden",
+      "domin": "Dominantie",
+      "wtaken": "Totaal veroverd",
+      "wopp": "Van de tegenstander",
+      "wother": "Van andere stammen",
+      "wnone": "Van stamlozen",
+      "wbarb": "Barbaren",
+      "wint": "Intern",
+      "wback": "Daarvan heroverd",
+      "wlost": "Verloren",
+      "total": "Totaal",
+      "now": "Nu",
+      "inc": "Toename",
+      "histtribe": "Stamgeschiedenis",
+      "oldnames": "Vroegere namen",
+      "lastact": "Laatste groei",
+      "nogrow": "{{n}} dagen geen groei",
+      "onlydef": "alleen verdediging / ondersteuning gestegen",
+      "noconq": "Geen veroveringen in deze periode.",
+      "none": "geen",
+      "alltime": "sinds de start van de wereld",
+      "bulk": "Het spel werkt deze cijfers in één keer bij, niet live.",
+      "nomatch": "niet gevonden op {{w}}",
+      "samekind": "Schrijf per kant alleen stammen of alleen spelers.",
+      "kwar": "Oorlog",
+      "khistory": "Dorpsgeschiedenis",
+      "kgrowth": "Ontwikkeling",
+      "conqs": "Veroveringen",
+      "since": "Registratie sinds {{t}}",
+      "servert": "Servertijd",
+      "novillage": "Dat dorp bestaat niet op {{w}}.",
+      "data": "Gegevens: {{t}}",
+      "nohist": "Hiervoor zijn er nog niet genoeg gegevens. Registratie sinds {{t}}.",
+      "noTribe": "Geen stam"
+    }
   }
 }

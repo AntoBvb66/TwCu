@@ -23,7 +23,8 @@
       "clanTroop": "Stamm-Operations-Planer (Erweitert)",
       "fastSupport": "Schnell-Support-Planung",
       "scavengingPlanner": "Plünderziite-Rechner",
-      "notificationSettings": "Benachrichtigungs-Iistellige"
+      "notificationSettings": "Benachrichtigungs-Iistellige",
+      "search": "Suechi & Verlauf"
     },
     "toggle": "Menü uf-/zueklappe",
     "expand": "Uufklappe",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Benachrichtigungs-Iistellige",
         "desc": "Stell ii, wie d Benachrichtigunge azeigt werded."
+      },
+      "search": {
+        "title": "Suechi & Verlauf",
+        "desc": "Find Spieler und Stämm, lueg ihri Entwicklig, Eroberige und früeneri Näme aa und vergliich zwei Siite."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Beispiel: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Noch kein Kontinent hinzugefügt."
+    },
+    "area": {
+      "title": "Gebietsüberwachig",
+      "desc": "Meldet Dörfer, wo rund um di aagähni Koordinate neu als Barbaredorf uftauche oder zum Barbaredorf werde. Di erscht Prüefig speicheret nume de aktuelli Stand.",
+      "coord": "Koordinate",
+      "minutes": "Prüefe alli (Min.)",
+      "minPoints": "Min. Punkt",
+      "add": "Gebiet hinzuefüege",
+      "bad": "Gebietsüberwachig: Schriib d Koordinate wie 500|500 und wähl mindeschtens ei Benachrichtigung.",
+      "radius": "Entfernig",
+      "newBarb": "Neus Barbaredorf",
+      "turnedBarb": "Isch Barbaredorf worde",
+      "conquests": "Eroberig i de Nöchi",
+      "pointDrop": "Punktverlust i de Nöchi"
+    },
+    "war": {
+      "title": "Automatische Chriegsbricht",
+      "desc": "Schickt es Diagramm, wo di eroberte Dörfer und de Zuewachs vo beidne Siite vergliicht. Mehreri Stämm mit Komma trenne.",
+      "sideA": "Erschti Siite",
+      "sideB": "Zweiti Siite",
+      "daily": "Jede Tag",
+      "hourly": "Jedi Stund, nume wenn öppis passiert isch",
+      "add": "Chrieg hinzuefüege",
+      "notFound": "Uf dere Wält nöd gfunde: {{names}}",
+      "empty": "Chriegsbricht: Schriib beidi Siite und wähl täglich oder stündlich."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Zuewächs",
+      "dailyGrowthDesc": "Teil vom Tagesbricht · Zuewachs a Punkt, Aagriff, Verteidigung und Unterstützig vo de verfolgte Spieler und Stämm i 24 Stund"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Zum Operationsplan zuefüege",
     "addFromList": "👉 Us de Lischte uuswähle und zuefüege",
     "invalidCoords": "Bitte gültigi Start- und Zielkoordinate iigeh (z. B. 500|500)"
+  },
+  "search": {
+    "title": "Suechi & Verlauf",
+    "desc": "Find Spieler und Stämm, lueg ihri Entwicklig, Eroberige und früeneri Näme aa und vergliich zwei Siite.",
+    "tabCards": "Spieler und Stämm",
+    "filter": "Name oder Stammeschürzel",
+    "hint": "Wähl bis zu 4 us de Lischte; si werde im gliiche Diagramm vergliche.",
+    "notArchived": "Für die Wält wird kei Verlauf gspeicheret. D Ufzeichnig fangt aa, sobald d Wält i de Benachrichtigungs-Iistellige hinzuegfüegt wird.",
+    "unreachable": "De Verlauf het nöd chöne glade werde. Bitte probier's i es paar Minute nomal.",
+    "compare": "Vergliiche",
+    "table": "Als Tabelle aazeige",
+    "lastConquests": "Letschti Eroberige",
+    "w": {
+      "points": "Pünkt",
+      "rank": "Rang",
+      "tribe": "Stamm",
+      "owner": "Bsitzer",
+      "player": "Spieler",
+      "village": "Dorf",
+      "villages": "Dörfer",
+      "att": "Aagriff",
+      "def": "Verteidigig",
+      "sup": "Understützig",
+      "members": "Mitglieder",
+      "domin": "Dominanz",
+      "wtaken": "Insgsamt eroberet",
+      "wopp": "Vom Gegner",
+      "wother": "Vo andere Stämm",
+      "wnone": "Vo Stammeslose",
+      "wbarb": "Barbare",
+      "wint": "Stammesintern",
+      "wback": "Devo zrugg eroberet",
+      "wlost": "Verlore",
+      "total": "Total",
+      "now": "Jetzt",
+      "inc": "Zuewachs",
+      "histtribe": "Stammesverlauf",
+      "oldnames": "Früecheri Näme",
+      "lastact": "Letschte Zuewachs",
+      "nogrow": "sit {{n}} Täg kei Wachstum",
+      "onlydef": "nume Verteidigig / Understützig gstige",
+      "noconq": "Kei Eroberige i dem Ziitruum.",
+      "none": "kei",
+      "alltime": "sit Wältaafang",
+      "bulk": "S Spiel aktualisiert die Wärt gsammlet, nöd live.",
+      "nomatch": "uf {{w}} nöd gfunde",
+      "samekind": "Pro Siite nume Stämm oder nume Spieler aagäh.",
+      "kwar": "Chrieg",
+      "khistory": "Dorfgschicht",
+      "kgrowth": "Entwicklig",
+      "conqs": "Eroberige",
+      "since": "Ufzeichnig sit {{t}}",
+      "servert": "Serverziit",
+      "novillage": "Uf {{w}} git's kes söttigs Dorf.",
+      "data": "Date: {{t}}",
+      "nohist": "Defür git's no z'wenig Date. Ufzeichnig sit {{t}}.",
+      "noTribe": "Ohne Stamm"
+    }
   }
 }

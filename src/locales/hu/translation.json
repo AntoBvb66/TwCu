@@ -23,7 +23,8 @@
       "clanTroop": "Планирач за операции на племето (Напреден)",
       "fastSupport": "Планирање на брза поддршка",
       "scavengingPlanner": "Калкулатор за време на собирање",
-      "notificationSettings": "Értesítési beállítások"
+      "notificationSettings": "Értesítési beállítások",
+      "search": "Keresés és előzmények"
     },
     "toggle": "Menü megnyitása/bezárása",
     "expand": "Kibontás",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Értesítési beállítások",
         "desc": "Állítsd be, hogyan jelenjenek meg az értesítések."
+      },
+      "search": {
+        "title": "Keresés és előzmények",
+        "desc": "Keress játékosokat és klánokat, nézd meg a fejlődésüket, hódításaikat és korábbi neveiket, és hasonlíts össze két oldalt."
       }
     }
   },
@@ -1213,6 +1218,35 @@
       "placeholder": "Példa: 44",
       "continentPrefix": "Kontinens",
       "noContinentAdded": "Még nincs hozzáadva kontinens."
+    },
+    "area": {
+      "title": "Területfigyelés",
+      "desc": "Jelzi a megadott koordináta körül újonnan megjelenő vagy barbárrá váló falvakat. Az első ellenőrzés csak a jelenlegi állapotot rögzíti.",
+      "coord": "Koordináta",
+      "minutes": "Ellenőrzés ennyi percenként",
+      "minPoints": "Min. pont",
+      "add": "Terület hozzáadása",
+      "bad": "Területfigyelés: írd be a koordinátát így: 500|500, és válassz legalább egy értesítést.",
+      "radius": "Távolság",
+      "newBarb": "Új barbár falu",
+      "turnedBarb": "Barbárrá vált",
+      "conquests": "Hódítás a közelben",
+      "pointDrop": "Pontvesztés a közelben"
+    },
+    "war": {
+      "title": "Automatikus háborús jelentés",
+      "desc": "Grafikont küld, amely összehasonlítja a két oldal által elfoglalt falvakat és a növekedésüket. Több klánt vesszővel válassz el.",
+      "sideA": "Első oldal",
+      "sideB": "Második oldal",
+      "daily": "Minden nap",
+      "hourly": "Óránként, csak ha történt valami",
+      "add": "Háború hozzáadása",
+      "notFound": "Ezen a világon nem található: {{names}}",
+      "empty": "Háborús jelentés: írd be mindkét oldalt, és válassz napi vagy óránkénti küldést."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Növekedések",
+      "dailyGrowthDesc": "A napi jelentéshez kerül · a követett játékosok és klánok 24 óra alatt szerzett pontjai, támadása, védelme és támogatása"
     }
   },
   "manualPlan": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Hozzáadás a műveleti tervhez",
     "addFromList": "👉 Hozzáadás listából választva",
     "invalidCoords": "Adj meg érvényes forrás- és célkoordinátákat (pl. 500|500)"
+  },
+  "search": {
+    "title": "Keresés és előzmények",
+    "desc": "Keress játékosokat és klánokat, nézd meg a fejlődésüket, hódításaikat és korábbi neveiket, és hasonlíts össze két oldalt.",
+    "tabCards": "Játékosok és klánok",
+    "filter": "Név vagy klánrövidítés",
+    "hint": "Válassz legfeljebb 4 elemet a listából; ugyanazon a grafikonon jelennek meg.",
+    "notArchived": "Ehhez a világhoz nem készül előzmény. A rögzítés akkor indul, amikor a világot hozzáadod az értesítési beállításokban.",
+    "unreachable": "Az előzményeket nem sikerült betölteni. Próbáld újra néhány perc múlva.",
+    "compare": "Összehasonlítás",
+    "table": "Megjelenítés táblázatként",
+    "lastConquests": "Utolsó hódítások",
+    "w": {
+      "points": "Pont",
+      "rank": "Helyezés",
+      "tribe": "Klán",
+      "owner": "Tulajdonos",
+      "player": "Játékos",
+      "village": "Falu",
+      "villages": "Falvak",
+      "att": "Támadás",
+      "def": "Védekezés",
+      "sup": "Erősítés",
+      "members": "Tagok",
+      "domin": "Uralom",
+      "wtaken": "Összes szerzett",
+      "wopp": "Az ellenféltől",
+      "wother": "Más klánoktól",
+      "wnone": "Klán nélküliektől",
+      "wbarb": "Barbár",
+      "wint": "Klánon belüli",
+      "wback": "Ebből visszaszerzett",
+      "wlost": "Elvesztett",
+      "total": "Összesen",
+      "now": "Most",
+      "inc": "Növekedés",
+      "histtribe": "Korábbi klánok",
+      "oldnames": "Korábbi nevek",
+      "lastact": "Utolsó növekedés",
+      "nogrow": "{{n}} napja nem nő",
+      "onlydef": "csak a védekezés / erősítés nőtt",
+      "noconq": "Nincs hódítás ebben az időszakban.",
+      "none": "nincs",
+      "alltime": "a világ kezdete óta",
+      "bulk": "A játék ezeket a számokat egyszerre frissíti, nem élőben.",
+      "nomatch": "nem található itt: {{w}}",
+      "samekind": "Egy oldalon csak klánok vagy csak játékosok legyenek.",
+      "kwar": "Háború",
+      "khistory": "A falu története",
+      "kgrowth": "Fejlődés",
+      "conqs": "Hódítások",
+      "since": "Adatok kezdete: {{t}}",
+      "servert": "Szerveridő",
+      "novillage": "Nincs ilyen falu itt: {{w}}.",
+      "data": "Adat: {{t}}",
+      "nohist": "Ehhez még nincs elég adat. Adatok kezdete: {{t}}.",
+      "noTribe": "Klán nélkül"
+    }
   }
 }

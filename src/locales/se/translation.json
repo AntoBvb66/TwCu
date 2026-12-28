@@ -23,7 +23,8 @@
       "clanTroop": "Stammoperationsplanerare (Avancerad)",
       "fastSupport": "Snabb Stödplanering",
       "scavengingPlanner": "Plundringstidsräknare",
-      "notificationSettings": "Aviseringsinställningar"
+      "notificationSettings": "Aviseringsinställningar",
+      "search": "Sök och historik"
     },
     "toggle": "Öppna/stäng meny",
     "expand": "Expandera",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Aviseringsinställningar",
         "desc": "Anpassa hur aviseringar visas."
+      },
+      "search": {
+        "title": "Sök och historik",
+        "desc": "Hitta spelare och stammar, se deras utveckling, erövringar och tidigare namn, och jämför två sidor."
       }
     }
   },
@@ -1213,6 +1218,35 @@
       "placeholder": "Exempel: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Ingen kontinent tillagd ännu."
+    },
+    "area": {
+      "title": "Områdesbevakning",
+      "desc": "Meddelar byar som dyker upp som barbarbyar eller blir det runt den angivna koordinaten. Den första kontrollen sparar bara nuläget.",
+      "coord": "Koordinat",
+      "minutes": "Kontrollera var (min)",
+      "minPoints": "Min. poäng",
+      "add": "Lägg till område",
+      "bad": "Områdesbevakning: skriv koordinaten som 500|500 och välj minst en avisering.",
+      "radius": "Avstånd",
+      "newBarb": "Ny barbarby",
+      "turnedBarb": "Blev barbarby",
+      "conquests": "Erövring i närheten",
+      "pointDrop": "Poängförlust i närheten"
+    },
+    "war": {
+      "title": "Automatisk krigsrapport",
+      "desc": "Skickar ett diagram som jämför de erövrade byarna och ökningen på båda sidor. Separera flera stammar med kommatecken.",
+      "sideA": "Första sidan",
+      "sideB": "Andra sidan",
+      "daily": "Varje dag",
+      "hourly": "Varje timme, bara om något har hänt",
+      "add": "Lägg till krig",
+      "notFound": "Hittades inte i den här världen: {{names}}",
+      "empty": "Krigsrapport: skriv båda sidorna och välj dagligen eller varje timme."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Ökningar",
+      "dailyGrowthDesc": "Läggs till i den dagliga rapporten · poäng, attack, försvar och stöd som de bevakade spelarna och stammarna fått på 24 timmar"
     }
   },
   "manualPlan": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Lägg till i operationsplanen",
     "addFromList": "👉 Lägg till genom att välja från listan",
     "invalidCoords": "Ange giltiga käll- och målkoordinater (t.ex. 500|500)"
+  },
+  "search": {
+    "title": "Sök och historik",
+    "desc": "Hitta spelare och stammar, se deras utveckling, erövringar och tidigare namn, och jämför två sidor.",
+    "tabCards": "Spelare och stammar",
+    "filter": "Namn eller stamtagg",
+    "hint": "Välj upp till 4 i listan; de jämförs i samma diagram.",
+    "notArchived": "Ingen historik sparas för den här världen. Registreringen börjar när världen läggs till i aviseringsinställningarna.",
+    "unreachable": "Historiken kunde inte läsas in. Försök igen om några minuter.",
+    "compare": "Jämför",
+    "table": "Visa som tabell",
+    "lastConquests": "Senaste erövringar",
+    "w": {
+      "points": "Poäng",
+      "rank": "Placering",
+      "tribe": "Stam",
+      "owner": "Ägare",
+      "player": "Spelare",
+      "village": "By",
+      "villages": "Byar",
+      "att": "Attack",
+      "def": "Försvar",
+      "sup": "Stöd",
+      "members": "Medlemmar",
+      "domin": "Dominans",
+      "wtaken": "Tagna totalt",
+      "wopp": "Från motståndaren",
+      "wother": "Från andra stammar",
+      "wnone": "Från spelare utan stam",
+      "wbarb": "Barbarer",
+      "wint": "Internt",
+      "wback": "Varav återtagna",
+      "wlost": "Förlorade",
+      "total": "Totalt",
+      "now": "Nu",
+      "inc": "Ökning",
+      "histtribe": "Stamhistorik",
+      "oldnames": "Tidigare namn",
+      "lastact": "Senaste ökning",
+      "nogrow": "ingen ökning på {{n}} dagar",
+      "onlydef": "bara försvar / stöd ökade",
+      "noconq": "Inga erövringar under perioden.",
+      "none": "inga",
+      "alltime": "sedan världens start",
+      "bulk": "Spelet uppdaterar siffrorna i klump, inte live.",
+      "nomatch": "hittades inte på {{w}}",
+      "samekind": "Skriv bara stammar eller bara spelare på en sida.",
+      "kwar": "Krig",
+      "khistory": "Byns historia",
+      "kgrowth": "Utveckling",
+      "conqs": "Erövringar",
+      "since": "Registrerat sedan {{t}}",
+      "servert": "Servertid",
+      "novillage": "Det finns ingen sådan by på {{w}}.",
+      "data": "Data: {{t}}",
+      "nohist": "Det finns inte tillräckligt med data än. Registrerat sedan {{t}}.",
+      "noTribe": "Utan stam"
+    }
   }
 }

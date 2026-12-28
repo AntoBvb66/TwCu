@@ -23,7 +23,8 @@
       "clanTroop": "Planer operacija plemena (napredni)",
       "fastSupport": "Brzo planiranje podrške",
       "scavengingPlanner": "Kalkulator vremena pljačke",
-      "notificationSettings": "Postavke obavijesti"
+      "notificationSettings": "Postavke obavijesti",
+      "search": "Pretraga i povijest"
     },
     "toggle": "Otvori/zatvori izbornik",
     "expand": "Proširi",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Postavke obavijesti",
         "desc": "Prilagodite način prikaza obavijesti."
+      },
+      "search": {
+        "title": "Pretraga i povijest",
+        "desc": "Pronađi igrače i plemena, pogledaj njihov razvoj, osvajanja i prijašnja imena te usporedi dvije strane."
       }
     }
   },
@@ -1213,6 +1218,35 @@
       "placeholder": "Primjer: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Još nije dodan nijedan kontinent."
+    },
+    "area": {
+      "title": "Praćenje područja",
+      "desc": "Javlja sela koja se oko upisane koordinate pojave kao barbarska ili postanu barbarska. Prva provjera samo bilježi trenutačno stanje.",
+      "coord": "Koordinata",
+      "minutes": "Provjera svakih (min)",
+      "minPoints": "Min. bodova",
+      "add": "Dodaj područje",
+      "bad": "Praćenje područja: upiši koordinatu kao 500|500 i odaberi barem jednu obavijest.",
+      "radius": "Udaljenost",
+      "newBarb": "Novo barbarsko selo",
+      "turnedBarb": "Postalo barbarsko",
+      "conquests": "Osvajanje u blizini",
+      "pointDrop": "Gubitak bodova u blizini"
+    },
+    "war": {
+      "title": "Automatsko ratno izvješće",
+      "desc": "Šalje grafikon koji uspoređuje osvojena sela i rast obiju strana. Više plemena odvoji zarezima.",
+      "sideA": "Prva strana",
+      "sideB": "Druga strana",
+      "daily": "Svaki dan",
+      "hourly": "Svaki sat, samo ako se nešto dogodilo",
+      "add": "Dodaj rat",
+      "notFound": "Nije pronađeno na ovom svijetu: {{names}}",
+      "empty": "Ratno izvješće: upiši obje strane i odaberi dnevno ili satno."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Porast",
+      "dailyGrowthDesc": "Dodaje se dnevnom izvješću · bodovi, napad, obrana i podrška koje su praćeni igrači i plemena stekli u 24 sata"
     }
   },
   "manualPlan": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Dodaj u plan operacije",
     "addFromList": "👉 Dodaj odabirom s popisa",
     "invalidCoords": "Unesite valjane izvorne i ciljne koordinate (npr. 500|500)"
+  },
+  "search": {
+    "title": "Pretraga i povijest",
+    "desc": "Pronađi igrače i plemena, pogledaj njihov razvoj, osvajanja i prijašnja imena te usporedi dvije strane.",
+    "tabCards": "Igrači i plemena",
+    "filter": "Ime ili oznaka plemena",
+    "hint": "Odaberi do 4 s popisa; uspoređuju se na istom grafikonu.",
+    "notArchived": "Za ovaj se svijet ne čuva povijest. Bilježenje počinje kad se svijet doda u postavkama obavijesti.",
+    "unreachable": "Povijest se nije mogla učitati. Pokušaj ponovno za nekoliko minuta.",
+    "compare": "Usporedi",
+    "table": "Prikaži kao tablicu",
+    "lastConquests": "Zadnja osvajanja",
+    "w": {
+      "points": "Bodovi",
+      "rank": "Poredak",
+      "tribe": "Pleme",
+      "owner": "Vlasnik",
+      "player": "Igrač",
+      "village": "Selo",
+      "villages": "Sela",
+      "att": "Napad",
+      "def": "Obrana",
+      "sup": "Podrška",
+      "members": "Članovi",
+      "domin": "Dominacija",
+      "wtaken": "Ukupno osvojeno",
+      "wopp": "Od protivnika",
+      "wother": "Od drugih plemena",
+      "wnone": "Od igrača bez plemena",
+      "wbarb": "Barbarska",
+      "wint": "Unutar plemena",
+      "wback": "Od toga vraćeno",
+      "wlost": "Izgubljeno",
+      "total": "Ukupno",
+      "now": "Sada",
+      "inc": "Porast",
+      "histtribe": "Povijest plemena",
+      "oldnames": "Prijašnja imena",
+      "lastact": "Zadnji rast",
+      "nogrow": "bez rasta {{n}} dana",
+      "onlydef": "porasla samo obrana / podrška",
+      "noconq": "Nema osvajanja u ovom razdoblju.",
+      "none": "nema",
+      "alltime": "od početka svijeta",
+      "bulk": "Igra ove brojke ažurira skupno, ne uživo.",
+      "nomatch": "nije pronađeno na {{w}}",
+      "samekind": "Na jednoj strani navedi samo plemena ili samo igrače.",
+      "kwar": "Rat",
+      "khistory": "Povijest sela",
+      "kgrowth": "Razvoj",
+      "conqs": "Osvajanja",
+      "since": "Zapisi od {{t}}",
+      "servert": "Vrijeme poslužitelja",
+      "novillage": "Na {{w}} nema tog sela.",
+      "data": "Podaci: {{t}}",
+      "nohist": "Još nema dovoljno zapisa. Zapisi od {{t}}.",
+      "noTribe": "Bez plemena"
+    }
   }
 }

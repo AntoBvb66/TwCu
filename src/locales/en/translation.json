@@ -23,7 +23,8 @@
       "clanTroop": "Tribe Operation Planner (Advanced)",
       "fastSupport": "Fast Support Planning",
       "scavengingPlanner": "Scavenging Times Calculator",
-      "notificationSettings": "Notification Settings"
+      "notificationSettings": "Notification Settings",
+      "search": "Search & History"
     },
     "toggle": "Toggle menu",
     "expand": "Expand",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Notification Settings",
         "desc": "Customize how notifications are displayed."
+      },
+      "search": {
+        "title": "Search & History",
+        "desc": "Find players and tribes, see their growth, conquests and former names, and compare two sides."
       }
     }
   },
@@ -1245,7 +1250,9 @@
       "sendDay": "Day",
       "timezoneNote": "Times are in the selected time zone ({{tz}}) — detected from your browser, change it if wrong. Daylight saving time is handled automatically. The report arrives ~2 min after the chosen time; after a change, the first report comes at the next chosen time.",
       "timezone": "Time zone",
-      "noTargetsWarning": "Summaries are built for the players and tribes in your target list — add at least one target below."
+      "noTargetsWarning": "Summaries are built for the players and tribes in your target list — add at least one target below.",
+      "dailyGrowth": "Increases",
+      "dailyGrowthDesc": "Added to the daily report · points, attack, defence and support gained in 24 hours by the players and tribes you track"
     },
     "fullTracking": {
       "title": "Instant Full Tracking",
@@ -1259,6 +1266,31 @@
       "placeholder": "Example: 44",
       "continentPrefix": "Continent",
       "noContinentAdded": "No continent added yet."
+    },
+    "area": {
+      "title": "Area watch",
+      "desc": "Reports villages that newly appear as barbarian or turn barbarian around the coordinate you write. The first check only records the current state.",
+      "coord": "Coordinate",
+      "minutes": "Check every (min)",
+      "minPoints": "Min. points",
+      "add": "Add area",
+      "bad": "Area watch: write the coordinate like 500|500 and select at least one notification.",
+      "radius": "Distance",
+      "newBarb": "New barbarian village",
+      "turnedBarb": "Turned barbarian",
+      "conquests": "Conquest nearby",
+      "pointDrop": "Points dropped nearby"
+    },
+    "war": {
+      "title": "Automatic war report",
+      "desc": "Sends a chart comparing the villages both sides took and how much they grew. Separate several tribes with commas.",
+      "sideA": "First side",
+      "sideB": "Second side",
+      "daily": "Every day",
+      "hourly": "Every hour, only if something happened",
+      "add": "Add war",
+      "notFound": "Not found in this world: {{names}}",
+      "empty": "War report: write both sides and choose daily or hourly."
     }
   },
   "common": {
@@ -1278,5 +1310,63 @@
     "addToPlan": "➕ Add to Operation Plan",
     "addFromList": "👉 Add by Picking from the List",
     "invalidCoords": "Please enter valid source and target coordinates (e.g. 500|500)"
+  },
+  "search": {
+    "title": "Search & History",
+    "desc": "Find players and tribes, see their growth, conquests and former names, and compare two sides.",
+    "tabCards": "Players and tribes",
+    "filter": "Name or tribe tag",
+    "hint": "Choose up to 4 from the list; they are compared in the same chart.",
+    "notArchived": "No history is kept for this world. Recording starts once the world is added in Notification Settings.",
+    "unreachable": "The history could not be loaded. Please try again in a few minutes.",
+    "compare": "Compare",
+    "table": "Show as table",
+    "lastConquests": "Last conquests",
+    "w": {
+      "points": "Points",
+      "rank": "Rank",
+      "tribe": "Tribe",
+      "owner": "Owner",
+      "player": "Player",
+      "village": "Village",
+      "villages": "Villages",
+      "att": "Attack",
+      "def": "Defence",
+      "sup": "Support",
+      "members": "Members",
+      "domin": "Dominance",
+      "wtaken": "Taken in total",
+      "wopp": "From the opponent",
+      "wother": "From other tribes",
+      "wnone": "From tribeless players",
+      "wbarb": "Barbarian",
+      "wint": "Internal",
+      "wback": "Of these, recaptured",
+      "wlost": "Lost",
+      "total": "Total",
+      "now": "Now",
+      "inc": "Increase",
+      "histtribe": "Tribe history",
+      "oldnames": "Former names",
+      "lastact": "Last growth",
+      "nogrow": "no growth for {{n}} days",
+      "onlydef": "only defence / support increased",
+      "noconq": "No conquests in this period.",
+      "none": "none",
+      "alltime": "since the world started",
+      "bulk": "The game updates these numbers in batches, not live.",
+      "nomatch": "not found on {{w}}",
+      "samekind": "Write only tribes or only players on one side.",
+      "kwar": "War",
+      "khistory": "Village history",
+      "kgrowth": "Growth",
+      "conqs": "Conquests",
+      "since": "Records since {{t}}",
+      "servert": "Server time",
+      "novillage": "No such village on {{w}}.",
+      "data": "Data: {{t}}",
+      "nohist": "Not enough records for this yet. Recording started {{t}}.",
+      "noTribe": "No tribe"
+    }
   }
 }

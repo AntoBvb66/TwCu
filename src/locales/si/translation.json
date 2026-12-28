@@ -23,7 +23,8 @@
       "clanTroop": "Načrtovalec operacij plemena (napredno)",
       "fastSupport": "Načrtovanje hitre podpore",
       "scavengingPlanner": "Kalkulator časa brskanja",
-      "notificationSettings": "Nastavitve obvestil"
+      "notificationSettings": "Nastavitve obvestil",
+      "search": "Iskanje in zgodovina"
     },
     "toggle": "Odpri/zapri meni",
     "expand": "Razširi",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Nastavitve obvestil",
         "desc": "Prilagodite prikaz obvestil."
+      },
+      "search": {
+        "title": "Iskanje in zgodovina",
+        "desc": "Poišči igralce in plemena, poglej njihov razvoj, osvojitve in prejšnja imena ter primerjaj dve strani."
       }
     }
   },
@@ -1213,6 +1218,35 @@
       "placeholder": "Primer: 44",
       "continentPrefix": "Celina",
       "noContinentAdded": "Nobena celina še ni dodana."
+    },
+    "area": {
+      "title": "Nadzor območja",
+      "desc": "Javi vasi, ki se okoli vpisane koordinate na novo pojavijo kot barbarske ali postanejo barbarske. Prvo preverjanje samo zabeleži trenutno stanje.",
+      "coord": "Koordinata",
+      "minutes": "Preverjanje na (min)",
+      "minPoints": "Min. točk",
+      "add": "Dodaj območje",
+      "bad": "Nadzor območja: vpiši koordinato kot 500|500 in izberi vsaj eno obvestilo.",
+      "radius": "Razdalja",
+      "newBarb": "Nova barbarska vas",
+      "turnedBarb": "Postala barbarska",
+      "conquests": "Osvojitev v bližini",
+      "pointDrop": "Izguba točk v bližini"
+    },
+    "war": {
+      "title": "Samodejno vojno poročilo",
+      "desc": "Pošlje graf, ki primerja osvojene vasi in rast obeh strani. Več plemen loči z vejicami.",
+      "sideA": "Prva stran",
+      "sideB": "Druga stran",
+      "daily": "Vsak dan",
+      "hourly": "Vsako uro, samo če se je kaj zgodilo",
+      "add": "Dodaj vojno",
+      "notFound": "Na tem svetu ni najdeno: {{names}}",
+      "empty": "Vojno poročilo: vpiši obe strani in izberi dnevno ali urno."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Porast",
+      "dailyGrowthDesc": "Dodano dnevnemu poročilu · točke, napad, obramba in podpora, ki so jih spremljani igralci in plemena pridobili v 24 urah"
     }
   },
   "manualPlan": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Dodaj v načrt operacije",
     "addFromList": "👉 Dodaj z izbiro s seznama",
     "invalidCoords": "Vnesite veljavne izvorne in ciljne koordinate (npr. 500|500)"
+  },
+  "search": {
+    "title": "Iskanje in zgodovina",
+    "desc": "Poišči igralce in plemena, poglej njihov razvoj, osvojitve in prejšnja imena ter primerjaj dve strani.",
+    "tabCards": "Igralci in plemena",
+    "filter": "Ime ali oznaka plemena",
+    "hint": "Na seznamu izberi do 4; primerjani so na istem grafu.",
+    "notArchived": "Za ta svet se zgodovina ne shranjuje. Beleženje se začne, ko je svet dodan v nastavitvah obvestil.",
+    "unreachable": "Zgodovine ni bilo mogoče naložiti. Poskusi znova čez nekaj minut.",
+    "compare": "Primerjaj",
+    "table": "Prikaži kot tabelo",
+    "lastConquests": "Zadnje osvojitve",
+    "w": {
+      "points": "Točke",
+      "rank": "Uvrstitev",
+      "tribe": "Pleme",
+      "owner": "Lastnik",
+      "player": "Igralec",
+      "village": "Vas",
+      "villages": "Vasi",
+      "att": "Napad",
+      "def": "Obramba",
+      "sup": "Podpora",
+      "members": "Člani",
+      "domin": "Prevlada",
+      "wtaken": "Skupaj osvojeno",
+      "wopp": "Od nasprotnika",
+      "wother": "Od drugih plemen",
+      "wnone": "Od igralcev brez plemena",
+      "wbarb": "Barbarske",
+      "wint": "Znotraj plemena",
+      "wback": "Od tega vrnjeno",
+      "wlost": "Izgubljeno",
+      "total": "Skupaj",
+      "now": "Zdaj",
+      "inc": "Porast",
+      "histtribe": "Zgodovina plemen",
+      "oldnames": "Prejšnja imena",
+      "lastact": "Zadnja rast",
+      "nogrow": "brez rasti {{n}} dni",
+      "onlydef": "zrasla le obramba / podpora",
+      "noconq": "V tem obdobju ni osvojitev.",
+      "none": "nič",
+      "alltime": "od začetka sveta",
+      "bulk": "Igra te številke posodablja skupaj, ne sproti.",
+      "nomatch": "ni najdeno na {{w}}",
+      "samekind": "Na eni strani navedi samo plemena ali samo igralce.",
+      "kwar": "Vojna",
+      "khistory": "Zgodovina vasi",
+      "kgrowth": "Razvoj",
+      "conqs": "Osvojitve",
+      "since": "Zapisi od {{t}}",
+      "servert": "Čas strežnika",
+      "novillage": "Na {{w}} ni te vasi.",
+      "data": "Podatki: {{t}}",
+      "nohist": "Zapisov je še premalo. Zapisi od {{t}}.",
+      "noTribe": "Brez plemena"
+    }
   }
 }

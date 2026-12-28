@@ -23,7 +23,8 @@
       "clanTroop": "Stammeoperasjonsplanlegger (avansert)",
       "fastSupport": "Rask støtteplanlegging",
       "scavengingPlanner": "Plundringstidskalkulator",
-      "notificationSettings": "Varselinnstillinger"
+      "notificationSettings": "Varselinnstillinger",
+      "search": "Søk og historikk"
     },
     "toggle": "Åpne/lukke meny",
     "expand": "Utvid",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Varselinnstillinger",
         "desc": "Tilpass hvordan varsler vises."
+      },
+      "search": {
+        "title": "Søk og historikk",
+        "desc": "Finn spillere og stammer, se utviklingen, erobringene og de tidligere navnene deres, og sammenlign to sider."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Eksempel: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Ingen kontinent er lagt til ennå."
+    },
+    "area": {
+      "title": "Områdeovervåking",
+      "desc": "Varsler om landsbyer som dukker opp som barbarlandsbyer eller blir det rundt koordinaten du skriver. Den første kontrollen lagrer bare nåværende tilstand.",
+      "coord": "Koordinat",
+      "minutes": "Sjekk hvert (min)",
+      "minPoints": "Min. poeng",
+      "add": "Legg til område",
+      "bad": "Områdeovervåking: skriv koordinaten som 500|500 og velg minst ett varsel.",
+      "radius": "Avstand",
+      "newBarb": "Ny barbarlandsby",
+      "turnedBarb": "Ble barbarlandsby",
+      "conquests": "Erobring i nærheten",
+      "pointDrop": "Poengtap i nærheten"
+    },
+    "war": {
+      "title": "Automatisk krigsrapport",
+      "desc": "Sender en graf som sammenligner erobrede landsbyer og veksten på begge sider. Skill flere stammer med komma.",
+      "sideA": "Første side",
+      "sideB": "Andre side",
+      "daily": "Hver dag",
+      "hourly": "Hver time, bare hvis noe har skjedd",
+      "add": "Legg til krig",
+      "notFound": "Ikke funnet i denne verdenen: {{names}}",
+      "empty": "Krigsrapport: skriv begge sider og velg daglig eller hver time."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Økninger",
+      "dailyGrowthDesc": "Legges til i den daglige rapporten · poeng, angrep, forsvar og støtte som de fulgte spillerne og stammene fikk på 24 timer"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Legg til i operasjonsplanen",
     "addFromList": "👉 Legg til ved å velge fra listen",
     "invalidCoords": "Skriv inn gyldige kilde- og målkoordinater (f.eks. 500|500)"
+  },
+  "search": {
+    "title": "Søk og historikk",
+    "desc": "Finn spillere og stammer, se utviklingen, erobringene og de tidligere navnene deres, og sammenlign to sider.",
+    "tabCards": "Spillere og stammer",
+    "filter": "Navn eller stammetag",
+    "hint": "Velg opptil 4 fra listen; de sammenlignes i samme graf.",
+    "notArchived": "Det lagres ingen historikk for denne verdenen. Registreringen starter når verdenen legges til i varselinnstillingene.",
+    "unreachable": "Historikken kunne ikke lastes inn. Prøv igjen om noen minutter.",
+    "compare": "Sammenlign",
+    "table": "Vis som tabell",
+    "lastConquests": "Siste erobringer",
+    "w": {
+      "points": "Poeng",
+      "rank": "Plassering",
+      "tribe": "Stamme",
+      "owner": "Eier",
+      "player": "Spiller",
+      "village": "Landsby",
+      "villages": "Landsbyer",
+      "att": "Angrep",
+      "def": "Forsvar",
+      "sup": "Støtte",
+      "members": "Medlemmer",
+      "domin": "Dominans",
+      "wtaken": "Vunnet totalt",
+      "wopp": "Fra motstanderen",
+      "wother": "Fra andre stammer",
+      "wnone": "Fra spillere uten stamme",
+      "wbarb": "Barbarer",
+      "wint": "Internt",
+      "wback": "Herav gjenerobret",
+      "wlost": "Tapt",
+      "total": "Totalt",
+      "now": "Nå",
+      "inc": "Økning",
+      "histtribe": "Stammehistorikk",
+      "oldnames": "Tidligere navn",
+      "lastact": "Siste vekst",
+      "nogrow": "ingen vekst på {{n}} dager",
+      "onlydef": "bare forsvar / støtte økte",
+      "noconq": "Ingen erobringer i perioden.",
+      "none": "ingen",
+      "alltime": "siden verdens start",
+      "bulk": "Spillet oppdaterer disse tallene samlet, ikke live.",
+      "nomatch": "ikke funnet på {{w}}",
+      "samekind": "Skriv bare stammer eller bare spillere på én side.",
+      "kwar": "Krig",
+      "khistory": "Landsbyens historie",
+      "kgrowth": "Utvikling",
+      "conqs": "Erobringer",
+      "since": "Registrert siden {{t}}",
+      "servert": "Servertid",
+      "novillage": "Det finnes ingen slik landsby på {{w}}.",
+      "data": "Data: {{t}}",
+      "nohist": "Det er ikke nok data ennå. Registrert siden {{t}}.",
+      "noTribe": "Uten stamme"
+    }
   }
 }

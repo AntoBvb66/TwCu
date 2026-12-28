@@ -23,7 +23,8 @@
       "clanTroop": "Plánovač kmenových operací (pokročilý)",
       "fastSupport": "Plánování rychlé podpory",
       "scavengingPlanner": "Kalkulačka časů plenění",
-      "notificationSettings": "Nastavení oznámení"
+      "notificationSettings": "Nastavení oznámení",
+      "search": "Hledání a historie"
     },
     "toggle": "Otevřít/zavřít menu",
     "expand": "Rozbalit",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Nastavení oznámení",
         "desc": "Přizpůsobte si způsob zobrazení oznámení."
+      },
+      "search": {
+        "title": "Hledání a historie",
+        "desc": "Najděte hráče a kmeny, prohlédněte si jejich vývoj, dobytí a dřívější jména a porovnejte dvě strany."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Příklad: 44",
       "continentPrefix": "Kontinent",
       "noContinentAdded": "Zatím nebyl přidán žádný kontinent."
+    },
+    "area": {
+      "title": "Sledování oblasti",
+      "desc": "Hlásí vesnice, které se kolem zadané souřadnice nově objeví jako barbarské nebo se barbarskými stanou. První kontrola jen uloží současný stav.",
+      "coord": "Souřadnice",
+      "minutes": "Kontrola každých (min)",
+      "minPoints": "Min. bodů",
+      "add": "Přidat oblast",
+      "bad": "Sledování oblasti: zadejte souřadnici jako 500|500 a vyberte alespoň jedno oznámení.",
+      "radius": "Vzdálenost",
+      "newBarb": "Nová barbarská vesnice",
+      "turnedBarb": "Změněna na barbarskou",
+      "conquests": "Dobytí poblízku",
+      "pointDrop": "Ztráta bodů poblízku"
+    },
+    "war": {
+      "title": "Automatická válečná zpráva",
+      "desc": "Pošle graf porovnávající dobyté vesnice a růst obou stran. Více kmenů oddělte čárkami.",
+      "sideA": "První strana",
+      "sideB": "Druhá strana",
+      "daily": "Každý den",
+      "hourly": "Každou hodinu, jen když se něco stalo",
+      "add": "Přidat válku",
+      "notFound": "V tomto světě nenalezeno: {{names}}",
+      "empty": "Válečná zpráva: zadejte obě strany a zvolte denní nebo hodinovou."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Přírůstky",
+      "dailyGrowthDesc": "Přidává se do denní zprávy · body, útok, obrana a podpora získané za 24 hodin sledovanými hráči a kmeny"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Přidat do plánu operace",
     "addFromList": "👉 Přidat výběrem ze seznamu",
     "invalidCoords": "Zadejte platné zdrojové a cílové souřadnice (např. 500|500)"
+  },
+  "search": {
+    "title": "Hledání a historie",
+    "desc": "Najděte hráče a kmeny, prohlédněte si jejich vývoj, dobytí a dřívější jména a porovnejte dvě strany.",
+    "tabCards": "Hráči a kmeny",
+    "filter": "Jméno nebo zkratka kmene",
+    "hint": "Vyberte ze seznamu až 4 položky; porovnají se ve stejném grafu.",
+    "notArchived": "Pro tento svět se historie neukládá. Záznam začne, jakmile svět přidáte v nastavení oznámení.",
+    "unreachable": "Historii se nepodařilo načíst. Zkuste to znovu za pár minut.",
+    "compare": "Porovnat",
+    "table": "Zobrazit jako tabulku",
+    "lastConquests": "Poslední dobytí",
+    "w": {
+      "points": "Body",
+      "rank": "Pořadí",
+      "tribe": "Kmen",
+      "owner": "Majitel",
+      "player": "Hráč",
+      "village": "Vesnice",
+      "villages": "Počet vesnic",
+      "att": "Útok",
+      "def": "Obrana",
+      "sup": "Podpora",
+      "members": "Členové",
+      "domin": "Nadvláda",
+      "wtaken": "Získáno celkem",
+      "wopp": "Od soupeře",
+      "wother": "Od jiných kmenů",
+      "wnone": "Od hráčů bez kmene",
+      "wbarb": "Barbarské",
+      "wint": "Interní",
+      "wback": "Z toho získáno zpět",
+      "wlost": "Ztraceno",
+      "total": "Celkem",
+      "now": "Nyní",
+      "inc": "Nárůst",
+      "histtribe": "Historie kmenů",
+      "oldnames": "Dřívější jména",
+      "lastact": "Poslední růst",
+      "nogrow": "bez růstu {{n}} dní",
+      "onlydef": "rostla jen obrana / podpora",
+      "noconq": "V tomto období žádné dobytí.",
+      "none": "žádné",
+      "alltime": "od začátku světa",
+      "bulk": "Hra tato čísla aktualizuje hromadně, ne živě.",
+      "nomatch": "nenalezeno na {{w}}",
+      "samekind": "Na jedné straně uveď jen kmeny, nebo jen hráče.",
+      "kwar": "Válka",
+      "khistory": "Historie vesnice",
+      "kgrowth": "Vývoj",
+      "conqs": "Dobytí",
+      "since": "Záznamy od {{t}}",
+      "servert": "Čas serveru",
+      "novillage": "Na {{w}} taková vesnice není.",
+      "data": "Data: {{t}}",
+      "nohist": "Zatím není dost záznamů. Záznamy od {{t}}.",
+      "noTribe": "Bez kmene"
+    }
   }
 }

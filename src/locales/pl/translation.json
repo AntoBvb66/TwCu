@@ -23,7 +23,8 @@
       "clanTroop": "Planer operacji plemienia (zaawansowany)",
       "fastSupport": "Planowanie szybkiego wsparcia",
       "scavengingPlanner": "Kalkulator czasu zbierania",
-      "notificationSettings": "Ustawienia powiadomień"
+      "notificationSettings": "Ustawienia powiadomień",
+      "search": "Wyszukiwanie i historia"
     },
     "toggle": "Otwórz/zamknij menu",
     "expand": "Rozwiń",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Ustawienia powiadomień",
         "desc": "Dostosuj sposób wyświetlania powiadomień."
+      },
+      "search": {
+        "title": "Wyszukiwanie i historia",
+        "desc": "Znajdź graczy i plemiona, zobacz ich rozwój, podboje i poprzednie nazwy oraz porównaj dwie strony."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Przykład: 44",
       "continentPrefix": "Kontynent",
       "noContinentAdded": "Nie dodano jeszcze żadnego kontynentu."
+    },
+    "area": {
+      "title": "Obserwacja obszaru",
+      "desc": "Powiadamia o wioskach, które pojawiają się jako barbarzyńskie lub takimi się stają wokół podanej współrzędnej. Pierwsze sprawdzenie zapisuje tylko obecny stan.",
+      "coord": "Współrzędne",
+      "minutes": "Sprawdzaj co (min)",
+      "minPoints": "Min. punkty",
+      "add": "Dodaj obszar",
+      "bad": "Obserwacja obszaru: wpisz współrzędne jak 500|500 i wybierz co najmniej jedno powiadomienie.",
+      "radius": "Odległość",
+      "newBarb": "Nowa wioska barbarzyńska",
+      "turnedBarb": "Stała się barbarzyńska",
+      "conquests": "Podbój w pobliżu",
+      "pointDrop": "Utrata punktów w pobliżu"
+    },
+    "war": {
+      "title": "Automatyczny raport wojenny",
+      "desc": "Wysyła wykres porównujący zdobyte wioski i przyrost obu stron. Kilka plemion oddziel przecinkami.",
+      "sideA": "Pierwsza strona",
+      "sideB": "Druga strona",
+      "daily": "Codziennie",
+      "hourly": "Co godzinę, tylko jeśli coś się wydarzyło",
+      "add": "Dodaj wojnę",
+      "notFound": "Nie znaleziono na tym świecie: {{names}}",
+      "empty": "Raport wojenny: wpisz obie strony i wybierz codzienny lub godzinowy."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Przyrosty",
+      "dailyGrowthDesc": "Dodawane do raportu dziennego · punkty, atak, obrona i wsparcie zdobyte w 24 godziny przez śledzonych graczy i plemiona"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Dodaj do planu operacji",
     "addFromList": "👉 Dodaj wybierając z listy",
     "invalidCoords": "Podaj prawidłowe współrzędne źródła i celu (np. 500|500)"
+  },
+  "search": {
+    "title": "Wyszukiwanie i historia",
+    "desc": "Znajdź graczy i plemiona, zobacz ich rozwój, podboje i poprzednie nazwy oraz porównaj dwie strony.",
+    "tabCards": "Gracze i plemiona",
+    "filter": "Nazwa lub tag plemienia",
+    "hint": "Wybierz do 4 pozycji z listy; są porównywane na tym samym wykresie.",
+    "notArchived": "Dla tego świata historia nie jest zapisywana. Zapis zaczyna się po dodaniu świata w ustawieniach powiadomień.",
+    "unreachable": "Nie udało się wczytać historii. Spróbuj ponownie za kilka minut.",
+    "compare": "Porównaj",
+    "table": "Pokaż jako tabelę",
+    "lastConquests": "Ostatnie podboje",
+    "w": {
+      "points": "Punkty",
+      "rank": "Ranking",
+      "tribe": "Plemię",
+      "owner": "Właściciel",
+      "player": "Gracz",
+      "village": "Wioska",
+      "villages": "Wioski",
+      "att": "Atak",
+      "def": "Obrona",
+      "sup": "Wsparcie",
+      "members": "Członkowie",
+      "domin": "Dominacja",
+      "wtaken": "Zdobyte łącznie",
+      "wopp": "Od przeciwnika",
+      "wother": "Od innych plemion",
+      "wnone": "Od graczy bez plemienia",
+      "wbarb": "Barbarzyńskie",
+      "wint": "Wewnętrzne",
+      "wback": "W tym odzyskane",
+      "wlost": "Stracone",
+      "total": "Razem",
+      "now": "Teraz",
+      "inc": "Przyrost",
+      "histtribe": "Historia plemion",
+      "oldnames": "Poprzednie nazwy",
+      "lastact": "Ostatni wzrost",
+      "nogrow": "brak wzrostu od {{n}} dni",
+      "onlydef": "wzrosła tylko obrona / wsparcie",
+      "noconq": "Brak podbojów w tym okresie.",
+      "none": "brak",
+      "alltime": "od początku świata",
+      "bulk": "Gra aktualizuje te liczby zbiorczo, nie na żywo.",
+      "nomatch": "nie znaleziono na {{w}}",
+      "samekind": "Po jednej stronie podaj tylko plemiona albo tylko graczy.",
+      "kwar": "Wojna",
+      "khistory": "Historia wioski",
+      "kgrowth": "Rozwój",
+      "conqs": "Podboje",
+      "since": "Zapis od {{t}}",
+      "servert": "Czas serwera",
+      "novillage": "Nie ma takiej wioski na {{w}}.",
+      "data": "Dane: {{t}}",
+      "nohist": "Za mało zapisów. Zapis od {{t}}.",
+      "noTribe": "Bez plemienia"
+    }
   }
 }

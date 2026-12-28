@@ -23,7 +23,8 @@
       "clanTroop": "Klan Operasyon Planlayıcısı (Gelişmiş)",
       "fastSupport": "Hızlı Destek Planlama",
       "scavengingPlanner": "Temizlik Süreleri Hesaplama",
-      "notificationSettings": "Bildirim Ayarları"
+      "notificationSettings": "Bildirim Ayarları",
+      "search": "Arama ve Geçmiş"
     },
     "toggle": "Menüyü aç/kapat",
     "expand": "Genişlet",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Bildirim Ayarları",
         "desc": "Bildirimlerin nasıl gösterileceğini özelleştirin."
+      },
+      "search": {
+        "title": "Arama ve Geçmiş",
+        "desc": "Oyuncu ve klanları bulun; gelişimlerini, fetihlerini ve eski adlarını görün, iki tarafı karşılaştırın."
       }
     }
   },
@@ -1245,7 +1250,9 @@
       "sendDay": "Gün",
       "timezoneNote": "Saatler seçili saat diliminde ({{tz}}) — tarayıcından otomatik alındı, farklıysa değiştir. Yaz/kış saati otomatik hesaplanır. Rapor seçtiğin saatten ~2 dk sonra gelir; ayarı değiştirdiysen ilk rapor bir sonraki seçili saatte gelir.",
       "timezone": "Saat dilimi",
-      "noTargetsWarning": "Özetler takip listendeki oyuncu ve klanlar için hazırlanır — aşağıdan en az bir hedef ekle."
+      "noTargetsWarning": "Özetler takip listendeki oyuncu ve klanlar için hazırlanır — aşağıdan en az bir hedef ekle.",
+      "dailyGrowth": "Artışlar",
+      "dailyGrowthDesc": "Günlük rapora eklenir · takip ettiğin oyuncu ve klanların 24 saatteki puan, saldırı, savunma ve destek artışı"
     },
     "fullTracking": {
       "title": "Anlık Full Takip",
@@ -1259,6 +1266,31 @@
       "placeholder": "Örnek: 44",
       "continentPrefix": "Kıta",
       "noContinentAdded": "Henüz kıta eklenmedi."
+    },
+    "area": {
+      "title": "Bölge takibi",
+      "desc": "Yazdığın koordinatın çevresinde yeni çıkan ya da barbara dönen köyler bildirilir. İlk kontrol yalnız o anki durumu kaydeder.",
+      "coord": "Koordinat",
+      "minutes": "Kaç dakikada bir",
+      "minPoints": "En az puan",
+      "add": "Bölge ekle",
+      "bad": "Bölge takibi: koordinatı 500|500 gibi yaz ve en az bir bildirim seç.",
+      "radius": "Uzaklık",
+      "newBarb": "Yeni barbar köy",
+      "turnedBarb": "Barbara döndü",
+      "conquests": "Yakında fetih",
+      "pointDrop": "Yakında puan düşüşü"
+    },
+    "war": {
+      "title": "Otomatik savaş raporu",
+      "desc": "İki tarafın aldığı köyleri ve artışlarını karşılaştıran bir grafik gönderir. Birden fazla klanı virgülle ayır.",
+      "sideA": "Birinci taraf",
+      "sideB": "İkinci taraf",
+      "daily": "Her gün",
+      "hourly": "Her saat, yalnız hareket olduysa",
+      "add": "Savaş ekle",
+      "notFound": "Bu dünyada bulunamadı: {{names}}",
+      "empty": "Savaş raporu: iki tarafı da yaz ve günlük ya da saatlik seç."
     }
   },
   "common": {
@@ -1278,5 +1310,63 @@
     "addToPlan": "➕ Operasyon Planına Ekle",
     "addFromList": "👉 Listeden Seçerek Ekle",
     "invalidCoords": "Lütfen geçerli kaynak ve hedef koordinatları girin (Örn: 500|500)"
+  },
+  "search": {
+    "title": "Arama ve Geçmiş",
+    "desc": "Oyuncu ve klanları bulun; gelişimlerini, fetihlerini ve eski adlarını görün, iki tarafı karşılaştırın.",
+    "tabCards": "Oyuncular ve klanlar",
+    "filter": "Ad ya da klan etiketi",
+    "hint": "Listeden en çok 4 seçim yap; aynı grafikte karşılaştırılırlar.",
+    "notArchived": "Bu dünyanın geçmişi tutulmuyor. Dünya Bildirim Ayarları'na eklenince kayıt başlar.",
+    "unreachable": "Geçmiş yüklenemedi. Lütfen birkaç dakika sonra yeniden dene.",
+    "compare": "Karşılaştır",
+    "table": "Tablo olarak göster",
+    "lastConquests": "Son fetihler",
+    "w": {
+      "points": "Puan",
+      "rank": "Sıra",
+      "tribe": "Klan",
+      "owner": "Sahibi",
+      "player": "Oyuncu",
+      "village": "Köy",
+      "villages": "Köyler",
+      "att": "Saldırı",
+      "def": "Savunma",
+      "sup": "Destek",
+      "members": "Üyeler",
+      "domin": "Hâkimiyet",
+      "wtaken": "Toplam alınan",
+      "wopp": "Karşıdan alınan",
+      "wother": "Diğer klanlardan",
+      "wnone": "Klansızlardan",
+      "wbarb": "Barbar",
+      "wint": "Klan içi",
+      "wback": "Bunlardan geri alınan",
+      "wlost": "Kaybedilen",
+      "total": "Toplam",
+      "now": "Şimdi",
+      "inc": "Artış",
+      "histtribe": "Klan geçmişi",
+      "oldnames": "Eski adları",
+      "lastact": "Son büyüme",
+      "nogrow": "{{n}} gündür büyümüyor",
+      "onlydef": "yalnız savunma / destek arttı",
+      "noconq": "Bu dönemde fetih yok.",
+      "none": "yok",
+      "alltime": "dünya başından beri",
+      "bulk": "Oyun bu sayıları topluca günceller, anlık değildir.",
+      "nomatch": "{{w}} dünyasında bulunamadı",
+      "samekind": "Bir tarafa ya yalnız klan ya yalnız oyuncu yaz.",
+      "kwar": "Savaş",
+      "khistory": "Köyün geçmişi",
+      "kgrowth": "Gelişim",
+      "conqs": "Fetihler",
+      "since": "Kayıt başlangıcı: {{t}}",
+      "servert": "Sunucu saati",
+      "novillage": "{{w}} dünyasında böyle bir köy yok.",
+      "data": "Veri: {{t}}",
+      "nohist": "Bunun için henüz yeterli kayıt yok. Kayıt başlangıcı: {{t}}.",
+      "noTribe": "Klansız"
+    }
   }
 }

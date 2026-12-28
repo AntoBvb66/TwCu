@@ -23,7 +23,8 @@
       "clanTroop": "Planificador de Operaciones de Tribu (Avanzado)",
       "fastSupport": "Planificación de Apoyo Rápido",
       "scavengingPlanner": "Calculadora de Tiempos de Saqueo",
-      "notificationSettings": "Ajustes de notificaciones"
+      "notificationSettings": "Ajustes de notificaciones",
+      "search": "Búsqueda e historial"
     },
     "toggle": "Abrir/cerrar menú",
     "expand": "Expandir",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Ajustes de notificaciones",
         "desc": "Personaliza cómo se muestran las notificaciones."
+      },
+      "search": {
+        "title": "Búsqueda e historial",
+        "desc": "Encuentra jugadores y tribus, mira su crecimiento, conquistas y nombres anteriores, y compara dos bandos."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Ejemplo: 44",
       "continentPrefix": "Continente",
       "noContinentAdded": "Aún no se ha añadido ningún continente."
+    },
+    "area": {
+      "title": "Vigilancia de zona",
+      "desc": "Avisa de los pueblos que aparecen como bárbaros o pasan a serlo alrededor de la coordenada indicada. La primera comprobación solo guarda la situación actual.",
+      "coord": "Coordenada",
+      "minutes": "Comprobar cada (min)",
+      "minPoints": "Puntos mín.",
+      "add": "Añadir zona",
+      "bad": "Vigilancia de zona: escribe la coordenada como 500|500 y elige al menos una notificación.",
+      "radius": "Distancia",
+      "newBarb": "Nuevo pueblo bárbaro",
+      "turnedBarb": "Pasó a ser bárbaro",
+      "conquests": "Conquista cercana",
+      "pointDrop": "Pérdida de puntos cercana"
+    },
+    "war": {
+      "title": "Informe de guerra automático",
+      "desc": "Envía un gráfico que compara los pueblos conquistados y el crecimiento de ambos bandos. Separa varias tribus con comas.",
+      "sideA": "Primer bando",
+      "sideB": "Segundo bando",
+      "daily": "Cada día",
+      "hourly": "Cada hora, solo si ha pasado algo",
+      "add": "Añadir guerra",
+      "notFound": "No encontrado en este mundo: {{names}}",
+      "empty": "Informe de guerra: escribe ambos bandos y elige diario o por hora."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Aumentos",
+      "dailyGrowthDesc": "Se añade al informe diario · puntos, ataque, defensa y apoyo ganados en 24 horas por los jugadores y tribus que sigues"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Añadir al plan de operación",
     "addFromList": "👉 Añadir eligiendo de la lista",
     "invalidCoords": "Introduce coordenadas de origen y objetivo válidas (ej. 500|500)"
+  },
+  "search": {
+    "title": "Búsqueda e historial",
+    "desc": "Encuentra jugadores y tribus, mira su crecimiento, conquistas y nombres anteriores, y compara dos bandos.",
+    "tabCards": "Jugadores y tribus",
+    "filter": "Nombre o etiqueta de tribu",
+    "hint": "Elige hasta 4 de la lista; se comparan en el mismo gráfico.",
+    "notArchived": "No se guarda historial de este mundo. El registro empieza cuando el mundo se añade en los ajustes de notificaciones.",
+    "unreachable": "No se pudo cargar el historial. Inténtalo de nuevo en unos minutos.",
+    "compare": "Comparar",
+    "table": "Mostrar como tabla",
+    "lastConquests": "Últimas conquistas",
+    "w": {
+      "points": "Puntos",
+      "rank": "Rango",
+      "tribe": "Tribu",
+      "owner": "Dueño",
+      "player": "Jugador",
+      "village": "Pueblo",
+      "villages": "Pueblos",
+      "att": "Ataque",
+      "def": "Defensa",
+      "sup": "Apoyo",
+      "members": "Miembros",
+      "domin": "Dominio",
+      "wtaken": "Tomados en total",
+      "wopp": "Del rival",
+      "wother": "De otras tribus",
+      "wnone": "De jugadores sin tribu",
+      "wbarb": "Bárbaros",
+      "wint": "Internos",
+      "wback": "De ellos, recuperados",
+      "wlost": "Perdidos",
+      "total": "Total",
+      "now": "Ahora",
+      "inc": "Aumento",
+      "histtribe": "Historial de tribus",
+      "oldnames": "Nombres anteriores",
+      "lastact": "Último crecimiento",
+      "nogrow": "sin crecer desde hace {{n}} días",
+      "onlydef": "solo subió defensa / apoyo",
+      "noconq": "Sin conquistas en este periodo.",
+      "none": "ninguna",
+      "alltime": "desde el inicio del mundo",
+      "bulk": "El juego actualiza estos números por lotes, no en vivo.",
+      "nomatch": "no encontrado en {{w}}",
+      "samekind": "En cada lado escribe solo tribus o solo jugadores.",
+      "kwar": "Guerra",
+      "khistory": "Historial del pueblo",
+      "kgrowth": "Evolución",
+      "conqs": "Conquistas",
+      "since": "Registros desde {{t}}",
+      "servert": "Hora del servidor",
+      "novillage": "No existe ese pueblo en {{w}}.",
+      "data": "Datos: {{t}}",
+      "nohist": "Aún no hay suficientes registros. Registros desde {{t}}.",
+      "noTribe": "Sin tribu"
+    }
   }
 }

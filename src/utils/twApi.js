@@ -68,6 +68,12 @@ export const cleanString = (str) => {
     return String(str).replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR');
 };
 
+/** "500|500", "(500|500) K55" ya da "500 500" -> { x, y }; değilse null */
+export const parseCoord = (text) => {
+    const m = /(\d{1,3})\s*\|\s*(\d{1,3})/.exec(text || '') || /^\s*(\d{1,3})[\s,.:;/-]+(\d{1,3})\s*$/.exec(text || '');
+    return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+};
+
 /** Verinin ait olduğu an. Oyuna ulaşılamayınca eldeki eski veri gelir; tarihinden anlaşılsın diye sayfada yazılır. */
 export const formatDataTime = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
 
@@ -179,6 +185,14 @@ export const fetchRecentConquers = async (worldId, hours) => {
         else byVillage.set(villageId, { villageId, newId, oldId, oldTag });
     });
     return [...byVillage.values()].filter(c => c.newId !== c.oldId);
+};
+
+/** Botun geçmiş arşivi (twcu_api.py). Dünyanın geçmişi tutulmuyorsa { kayitli: false } döner. */
+export const fetchArchive = async (worldId, path) => {
+    const res = await fetch(`${API_BASE}/${worldId}/${path}`, { headers: NGROK_HEADERS });
+    const json = await res.json();
+    if (!res.ok || json.hata) throw new Error(json.hata || `Sunucu ${res.status} döndü (arşiv)`);
+    return json;
 };
 
 const readPersistedSmall = (worldId) => {

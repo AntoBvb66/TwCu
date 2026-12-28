@@ -23,7 +23,8 @@
       "clanTroop": "Pianificatore Operazione Tribù (Avanzato)",
       "fastSupport": "Pianificazione Supporto Rapido",
       "scavengingPlanner": "Calcolatore Tempi Saccheggio",
-      "notificationSettings": "Impostazioni notifiche"
+      "notificationSettings": "Impostazioni notifiche",
+      "search": "Ricerca e storico"
     },
     "toggle": "Apri/chiudi menu",
     "expand": "Espandi",
@@ -97,6 +98,10 @@
       "notificationSettings": {
         "title": "Impostazioni notifiche",
         "desc": "Personalizza come vengono mostrate le notifiche."
+      },
+      "search": {
+        "title": "Ricerca e storico",
+        "desc": "Trova giocatori e tribù, guarda la loro crescita, le conquiste e i vecchi nomi, e confronta due parti."
       }
     }
   },
@@ -1208,6 +1213,35 @@
       "placeholder": "Esempio: 44",
       "continentPrefix": "Continente",
       "noContinentAdded": "Nessun continente aggiunto ancora."
+    },
+    "area": {
+      "title": "Sorveglianza zona",
+      "desc": "Segnala i villaggi che compaiono come barbari o lo diventano intorno alla coordinata indicata. Il primo controllo registra solo la situazione attuale.",
+      "coord": "Coordinata",
+      "minutes": "Controlla ogni (min)",
+      "minPoints": "Punti min.",
+      "add": "Aggiungi zona",
+      "bad": "Sorveglianza zona: scrivi la coordinata come 500|500 e scegli almeno una notifica.",
+      "radius": "Distanza",
+      "newBarb": "Nuovo villaggio barbaro",
+      "turnedBarb": "Diventato barbaro",
+      "conquests": "Conquista vicina",
+      "pointDrop": "Perdita di punti vicina"
+    },
+    "war": {
+      "title": "Rapporto di guerra automatico",
+      "desc": "Invia un grafico che confronta i villaggi presi e la crescita delle due parti. Separa più tribù con la virgola.",
+      "sideA": "Prima parte",
+      "sideB": "Seconda parte",
+      "daily": "Ogni giorno",
+      "hourly": "Ogni ora, solo se è successo qualcosa",
+      "add": "Aggiungi guerra",
+      "notFound": "Non trovato in questo mondo: {{names}}",
+      "empty": "Rapporto di guerra: scrivi entrambe le parti e scegli giornaliero o orario."
+    },
+    "periodicReports": {
+      "dailyGrowth": "Aumenti",
+      "dailyGrowthDesc": "Aggiunto al rapporto giornaliero · punti, attacco, difesa e supporto guadagnati in 24 ore dai giocatori e dalle tribù seguiti"
     }
   },
   "common": {
@@ -1227,5 +1261,63 @@
     "addToPlan": "➕ Aggiungi al piano operativo",
     "addFromList": "👉 Aggiungi scegliendo dalla lista",
     "invalidCoords": "Inserisci coordinate di partenza e bersaglio valide (es. 500|500)"
+  },
+  "search": {
+    "title": "Ricerca e storico",
+    "desc": "Trova giocatori e tribù, guarda la loro crescita, le conquiste e i vecchi nomi, e confronta due parti.",
+    "tabCards": "Giocatori e tribù",
+    "filter": "Nome o tag della tribù",
+    "hint": "Scegline fino a 4 dalla lista; vengono confrontati nello stesso grafico.",
+    "notArchived": "Per questo mondo non viene conservato alcuno storico. La registrazione inizia quando il mondo viene aggiunto nelle Impostazioni notifiche.",
+    "unreachable": "Non è stato possibile caricare lo storico. Riprova tra qualche minuto.",
+    "compare": "Confronta",
+    "table": "Mostra come tabella",
+    "lastConquests": "Ultime conquiste",
+    "w": {
+      "points": "Punti",
+      "rank": "Posizione",
+      "tribe": "Tribù",
+      "owner": "Proprietario",
+      "player": "Giocatore",
+      "village": "Villaggio",
+      "villages": "Villaggi",
+      "att": "Attacco",
+      "def": "Difesa",
+      "sup": "Supporto",
+      "members": "Membri",
+      "domin": "Dominio",
+      "wtaken": "Presi in totale",
+      "wopp": "Dall'avversario",
+      "wother": "Da altre tribù",
+      "wnone": "Da giocatori senza tribù",
+      "wbarb": "Barbari",
+      "wint": "Interni",
+      "wback": "Di cui ripresi",
+      "wlost": "Persi",
+      "total": "Totale",
+      "now": "Ora",
+      "inc": "Aumento",
+      "histtribe": "Storico tribù",
+      "oldnames": "Nomi precedenti",
+      "lastact": "Ultima crescita",
+      "nogrow": "nessuna crescita da {{n}} giorni",
+      "onlydef": "aumentati solo difesa / supporto",
+      "noconq": "Nessuna conquista in questo periodo.",
+      "none": "nessuna",
+      "alltime": "dall'inizio del mondo",
+      "bulk": "Il gioco aggiorna questi numeri a blocchi, non dal vivo.",
+      "nomatch": "non trovato su {{w}}",
+      "samekind": "Scrivi per lato solo tribù o solo giocatori.",
+      "kwar": "Guerra",
+      "khistory": "Storia del villaggio",
+      "kgrowth": "Andamento",
+      "conqs": "Conquiste",
+      "since": "Registrazioni dal {{t}}",
+      "servert": "Ora del server",
+      "novillage": "Nessun villaggio in quel punto su {{w}}.",
+      "data": "Dati: {{t}}",
+      "nohist": "Non ci sono ancora abbastanza dati. Registrazioni dal {{t}}.",
+      "noTribe": "Senza tribù"
+    }
   }
 }

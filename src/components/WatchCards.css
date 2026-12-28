@@ -1,0 +1,29 @@
+/* Bildirim Ayarları: bölge takibi ve otomatik savaş raporu kartları */
+.watch-title { margin-bottom: 8px; }
+.watch-desc { margin: 0 0 16px; font-size: 13px; color: var(--text-2); }
+
+.watch-item {
+  background: var(--ink-850);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.watch-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.watch-sides { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.watch-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); }
+.watch-field .twcu-input { height: 40px; }
+.watch-error { color: var(--danger); }
+
+.watch-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px 20px; }
+.watch-toggle .watch-field { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 8px 0 0; padding-inline-start: 56px; }
+.watch-toggle .watch-field .twcu-input { width: 100px; }
+.watch-time { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-inline-start: 56px; color: var(--text-3); }
+.watch-time .twcu-input { width: 120px; height: 40px; }
+
+.watch-add, .watch-remove { background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; border-radius: var(--r-md); transition: var(--t-fast); }
+.watch-add { width: 100%; padding: 12px; color: var(--gold); border: 1px dashed var(--line-gold); }
+.watch-add:hover { background: var(--gold-a06); }
+.watch-remove { display: block; margin: 14px 0 0; margin-inline-start: auto; padding: 6px 12px; color: var(--danger); border: 1px solid transparent; }
+.watch-remove:hover { background: var(--danger-bg); }
