@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Neveljavna povezava sveta! Preverite naslov.",
     "barbarian": "Barbar",
-    "worldEmpty": "Za ta svet še ni podatkov. Počakajte, da jih bot zbere."
+    "worldEmpty": "Podatkov tega sveta ni bilo mogoče naložiti. Poskusite znova čez nekaj minut."
   },
   "notificationSettings": {
     "alerts": {

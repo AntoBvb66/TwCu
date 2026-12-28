@@ -1213,7 +1213,7 @@
   "common": {
     "invalidWorldUrl": "Neplatný odkaz na svět! Zkontrolujte adresu.",
     "barbarian": "Barbar",
-    "worldEmpty": "Pro tento svět zatím nejsou data. Počkejte, až je bot načte."
+    "worldEmpty": "Data tohoto světa se nepodařilo načíst. Zkuste to znovu za pár minut."
   },
   "manualPlan": {
     "title": "✍️ Ručně přidat operaci (napiš, pokud nechceš vybírat ze seznamu)",

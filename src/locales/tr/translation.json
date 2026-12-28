@@ -1264,7 +1264,7 @@
   "common": {
     "invalidWorldUrl": "Geçersiz dünya linki! Lütfen adresi kontrol edin.",
     "barbarian": "Barbar",
-    "worldEmpty": "Bu dünya için henüz veri yok. Botun verileri toplamasını bekleyin."
+    "worldEmpty": "Bu dünyanın verisi şu an alınamadı. Birkaç dakika sonra yeniden deneyin."
   },
   "manualPlan": {
     "title": "✍️ Manuel Operasyon Ekle (listeden seçmek istemiyorsan yaz)",

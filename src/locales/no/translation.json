@@ -1213,7 +1213,7 @@
   "common": {
     "invalidWorldUrl": "Ugyldig verdenslenke! Sjekk adressen.",
     "barbarian": "Barbar",
-    "worldEmpty": "Ingen data for denne verdenen ennå. Vent til boten henter dem."
+    "worldEmpty": "Dataene for denne verdenen kunne ikke lastes. Prøv igjen om noen minutter."
   },
   "manualPlan": {
     "title": "✍️ Legg til operasjon manuelt (skriv den om du ikke vil velge fra listen)",

@@ -1213,7 +1213,7 @@
   "common": {
     "invalidWorldUrl": "Ongeldige wereldlink! Controleer het adres.",
     "barbarian": "Barbaar",
-    "worldEmpty": "Nog geen gegevens voor deze wereld. Wacht tot de bot ze ophaalt."
+    "worldEmpty": "De gegevens van deze wereld konden niet worden geladen. Probeer het over een paar minuten opnieuw."
   },
   "manualPlan": {
     "title": "✍️ Operatie handmatig toevoegen (typ het als je niet uit de lijst wilt kiezen)",

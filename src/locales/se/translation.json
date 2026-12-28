@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Ogiltig världslänk! Kontrollera adressen.",
     "barbarian": "Barbar",
-    "worldEmpty": "Inga data för den här världen ännu. Vänta tills boten hämtar dem."
+    "worldEmpty": "Den här världens data kunde inte laddas. Försök igen om några minuter."
   },
   "notificationSettings": {
     "alerts": {

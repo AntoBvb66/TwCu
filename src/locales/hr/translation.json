@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Neispravna poveznica svijeta! Provjerite adresu.",
     "barbarian": "Barbarin",
-    "worldEmpty": "Za ovaj svijet još nema podataka. Pričekajte da ih bot prikupi."
+    "worldEmpty": "Podaci ovog svijeta nisu se mogli učitati. Pokušajte ponovno za nekoliko minuta."
   },
   "notificationSettings": {
     "alerts": {

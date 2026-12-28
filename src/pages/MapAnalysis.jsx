@@ -6,6 +6,7 @@ import {
     extractWorldId,
     cleanWorldUrl,
     decodeTW,
+    formatDataTime,
     bumpStat,
     getCacheTime,
 } from '../utils/twApi';
@@ -80,7 +81,7 @@ const MapAnalysis = () => {
 
         try {
             // Merkezî veri katmanı: önbellek, ngrok başlığı ve hata yönetimi tek yerde.
-            const { ally, player, village, fetchedAt, fromCache } = await fetchWorldData(cleanUrl, {
+            const { ally, player, village, fetchedAt, dataAt, fromCache } = await fetchWorldData(cleanUrl, {
                 villages: true,
                 force: bypassMode,
             });
@@ -109,7 +110,7 @@ const MapAnalysis = () => {
             }
 
             // Ağır işi bir sonraki kareye bırak ki arayüz donmasın.
-            setTimeout(() => processRows(ally, player, village, fromCache), 0);
+            setTimeout(() => processRows(ally, player, village, fromCache, dataAt), 0);
         } catch (error) {
             setStatus({ type: 'empty', msg: t('mapAnalysis.status.errorShort') });
             const msg =
@@ -126,7 +127,7 @@ const MapAnalysis = () => {
         return processRows(textToRows(aTxt), textToRows(pTxt), textToRows(vTxt), isFromCache);
     };
 
-    const processRows = (allyRows = [], playerRows = [], villageRows = [], isFromCache = false) => {
+    const processRows = (allyRows = [], playerRows = [], villageRows = [], isFromCache = false, dataAt = 0) => {
         if (!villageRows.length) return setStatus({ type: 'empty', msg: t('mapAnalysis.status.empty') });
 
         const ALLIES = {}, PLAYERS = {};
@@ -207,7 +208,7 @@ const MapAnalysis = () => {
 
         rawData.current = { players: PLAYERS, allies: ALLIES, villages: newVillages, isLoaded: true };
         setContinentData(contData);
-        setStatus({ type: 'ready', msg: t('mapAnalysis.status.success').replace('{{villages}}', Object.keys(newVillages).length).replace('{{players}}', Object.keys(PLAYERS).length) });
+        setStatus({ type: 'ready', msg: t('mapAnalysis.status.success').replace('{{villages}}', Object.keys(newVillages).length).replace('{{players}}', Object.keys(PLAYERS).length) + (dataAt ? ` · ${formatDataTime(dataAt)}` : '') });
     };
 
     const drawMap = (teleportList) => {

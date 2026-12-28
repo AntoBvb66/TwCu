@@ -1213,7 +1213,7 @@
   "common": {
     "invalidWorldUrl": "Ungültige Wält-Link! Bitte d'Adress prüefe.",
     "barbarian": "Barbar",
-    "worldEmpty": "Für die Wält git's no kei Date. Wart, bis de Bot si sammlet."
+    "worldEmpty": "D Date vo dere Wält händ nöd chöne glade wärde. Bitte i es paar Minute nomal probiere."
   },
   "manualPlan": {
     "title": "✍️ Operation vo Hand zuefüege (tipp si i, wenn d nöd us de Lischte wähle wottsch)",

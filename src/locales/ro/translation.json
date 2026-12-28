@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Link de lume invalid! Verifică adresa.",
     "barbarian": "Barbar",
-    "worldEmpty": "Încă nu există date pentru această lume. Așteaptă botul să le adune."
+    "worldEmpty": "Datele acestei lumi nu au putut fi încărcate. Încearcă din nou în câteva minute."
   },
   "notificationSettings": {
     "alerts": {

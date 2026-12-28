@@ -1264,7 +1264,7 @@
   "common": {
     "invalidWorldUrl": "Invalid world link! Please check the address.",
     "barbarian": "Barbarian",
-    "worldEmpty": "No data for this world yet. Please wait for the bot to collect it."
+    "worldEmpty": "The data of this world could not be loaded. Please try again in a few minutes."
   },
   "manualPlan": {
     "title": "✍️ Add Operation Manually (type it if you prefer not to pick from the list)",

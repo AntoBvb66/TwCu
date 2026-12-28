@@ -1213,7 +1213,7 @@
   "common": {
     "invalidWorldUrl": "Ungültiger Welt-Link! Bitte Adresse prüfen.",
     "barbarian": "Barbar",
-    "worldEmpty": "Für diese Welt gibt es noch keine Daten. Warte, bis der Bot sie sammelt."
+    "worldEmpty": "Die Daten dieser Welt konnten nicht geladen werden. Bitte in ein paar Minuten erneut versuchen."
   },
   "manualPlan": {
     "title": "✍️ Operation manuell hinzufügen (tippe sie ein, wenn du nicht aus der Liste wählen willst)",

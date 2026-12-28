@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Érvénytelen világ-hivatkozás! Ellenőrizd a címet.",
     "barbarian": "Barbár",
-    "worldEmpty": "Ehhez a világhoz még nincs adat. Várd meg, amíg a bot összegyűjti."
+    "worldEmpty": "Ennek a világnak az adatait nem sikerült betölteni. Próbáld újra pár perc múlva."
   },
   "notificationSettings": {
     "alerts": {

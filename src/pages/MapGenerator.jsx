@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import storage from '../utils/storage';
-import { fetchWorldData, extractWorldId, cleanWorldUrl, decodeTW, bumpStat, fetchRecentConquers } from '../utils/twApi';
+import { fetchWorldData, extractWorldId, cleanWorldUrl, decodeTW, bumpStat, fetchRecentConquers, formatDataTime } from '../utils/twApi';
 import './MapGenerator.css';
 
 // === 25 ÖZEL RENK PALETİ ===
@@ -171,7 +171,7 @@ const MapGenerator = () => {
         setStatus(t('mapGenerator.status.fetching'));
         try {
             // Merkezî veri katmanı (ortak önbellek — diğer sayfalarla paylaşılır)
-            const { ally: allyRows, player: playerRows, village: villageRows } =
+            const { ally: allyRows, player: playerRows, village: villageRows, dataAt } =
                 await fetchWorldData(cleanUrl, { villages: true });
 
             if (!villageRows || villageRows.length === 0) {
@@ -260,7 +260,7 @@ const MapGenerator = () => {
             mapData.current.playersDb = playersDb;
             mapData.current.tribesDb = tribesDb;
 
-            setStatus(t('mapGenerator.status.success'));
+            setStatus(`${t('mapGenerator.status.success')} · ${formatDataTime(dataAt)}`);
         } catch (error) {
             const msg =
                 error.message === 'INVALID_WORLD_URL' ? t('common.invalidWorldUrl')

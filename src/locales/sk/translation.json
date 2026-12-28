@@ -1078,7 +1078,7 @@
   "common": {
     "invalidWorldUrl": "Neplatný odkaz na svet! Skontrolujte adresu.",
     "barbarian": "Barbar",
-    "worldEmpty": "Pre tento svet zatiaľ nie sú dáta. Počkajte, kým ich bot načíta."
+    "worldEmpty": "Dáta tohto sveta sa nepodarilo načítať. Skúste to znova o pár minút."
   },
   "notificationSettings": {
     "alerts": {

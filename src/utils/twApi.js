@@ -2,14 +2,13 @@
 // ---------------------------------------------------------------------------
 // TÜM SAYFALAR İÇİN TEK VERİ KATMANI
 //
-// Proje boyunca 3 farklı veri sistemi birikmişti:
-//   1) twcu-bot.onrender.com  -> ÖLÜ (404 döndürüyor)
-//   2) tw-proxy .../?url=...  -> ham map dosyalarını kazıyan eski yöntem
-//   3) chamber-that-smock.ngrok-free.dev/api -> ÇALIŞAN sistem
-//
-// NotificationSettings sayfasındaki (3) numaralı sistem doğru kabul edilip
-// buraya taşındı. Artık her sayfa aynı fonksiyonları, aynı önbelleği ve aynı
-// hata yönetimini kullanıyor.
+// Dünya verisi iki yerden gelebilir:
+//   1) Oyunun kendi harita dosyaları, Cloudflare (tw-proxy) üzerinden. Cloudflare
+//      aynı dosyayı saatte bir kez indirip herkese aynısını verir. Dosyadan sonra
+//      el değiştiren köyler canlı fetih listesinden düzeltilir.
+//   2) Olmazsa TwCu botu (ngrok): kayıtlı olmayan dünyayı istendiği an, saatte en
+//      çok bir kez indirir. ngrok'un aylık sınırı olduğu için yedekte durur.
+// Her sayfa aynı fonksiyonları, aynı önbelleği ve aynı hata yönetimini kullanır.
 // ---------------------------------------------------------------------------
 
 import storage from './storage';
@@ -20,8 +19,11 @@ export const PROXY_BASE = 'https://tw-proxy.halimtttt10.workers.dev';
 /** Dünya verisi bu süre boyunca tazedir (1 saat). */
 export const CACHE_TTL = 60 * 60 * 1000;
 
-/** API'nin desteklediği tablolar (bkz. twcu_reports.py -> izin_verilenler). */
+/** Botun tablo adları. */
 export const TABLES = { ALLY: 'Klanlar', PLAYER: 'Oyuncular', VILLAGE: 'Koyler' };
+
+/** Aynı verinin oyundaki dosyası; sütun sırası aynıdır. */
+const MAP_FILES = { Klanlar: 'ally', Oyuncular: 'player', Koyler: 'village' };
 
 const NGROK_HEADERS = { 'ngrok-skip-browser-warning': 'true' };
 
@@ -32,7 +34,7 @@ const LS_META = 'twcu_world_meta_v2';   // { [worldId]: { fetchedAt } }
 // Köy tablosu 2 MB'ı aşabildiği için localStorage kotasını patlatmasın diye
 // sadece bellekte tutulur. Sayfalar arası gezinmede korunur, yenilemede gider.
 const memoryCache = new Map();   // worldId -> { ally, player, village, fetchedAt }
-const inFlight = new Map();      // worldId|tablo -> Promise (aynı isteği 2 kez atmayı önler)
+const inFlight = new Map();      // worldId|köylü mü -> Promise (aynı isteği 2 kez atmayı önler)
 
 // ---------------------------------------------------------------------------
 // KÜÇÜK YARDIMCILAR
@@ -66,6 +68,9 @@ export const cleanString = (str) => {
     return String(str).replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR');
 };
 
+/** Verinin ait olduğu an. Oyuna ulaşılamayınca eldeki eski veri gelir; tarihinden anlaşılsın diye sayfada yazılır. */
+export const formatDataTime = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+
 /** İstatistik sayaçlarını artırır; başarısız olursa sessizce yutar. */
 export const bumpStat = (stat) => {
     try {
@@ -90,33 +95,71 @@ export const fetchWithProxy = async (targetUrl) => {
 };
 
 // ---------------------------------------------------------------------------
-// API ERİŞİMİ
+// DÜNYA VERİSİNİN KAYNAKLARI
+// Hepsi { rows, at } döner: satırlar ve verinin ait olduğu an (saniye).
 // ---------------------------------------------------------------------------
 
-/**
- * Tek bir tabloyu çeker. Dönen değer her zaman satır dizisidir.
- * Aynı anda aynı tablo için ikinci istek atılmaz (in-flight paylaşımı).
- */
-export const fetchWorldTable = async (worldId, table) => {
-    const key = `${worldId}|${table}`;
-    if (inFlight.has(key)) return inFlight.get(key);
+/** Oyunun harita dosyası. Adresteki saat, saat başında yeni dosya alınmasını sağlar. */
+const fetchMapFile = async (origin, table) => {
+    const target = `${origin}/map/${MAP_FILES[table]}.txt.gz?h=${Math.floor(Date.now() / 3600000)}`;
+    const res = await fetch(`${PROXY_BASE}/?url=${encodeURIComponent(target)}`, { signal: AbortSignal.timeout(30000) });
+    const buffer = await res.arrayBuffer();
+    const head = new DataView(buffer);
+    if (!res.ok || buffer.byteLength < 18 || head.getUint16(0) !== 0x1f8b) throw new Error(`Dosya alınamadı (${table})`);
 
-    const request = (async () => {
-        const res = await fetch(`${API_BASE}/${worldId}/${table}`, { headers: NGROK_HEADERS });
-        if (!res.ok) throw new Error(`Sunucu ${res.status} döndü (${table})`);
+    const text = await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const rows = text.split('\n').filter(Boolean)
+        .map((line) => line.split(',').map((field) => (/[%+]/.test(field) ? decodeTW(field) : field)));
+    return { rows, at: head.getUint32(4, true) };       // gzip başlığında dosyanın üretildiği an yazar
+};
 
-        const json = await res.json();
-        if (json.hata) throw new Error(json.hata);
-        if (!Array.isArray(json.veriler)) throw new Error(`Veri bulunamadı (${table})`);
-        return json.veriler;
-    })();
+/** Dosya üretildikten sonra el değiştiren köylerin sahibini düzeltir. */
+const applyLiveConquers = async (origin, villages, fileAt) => {
+    const since = Math.max(fileAt - 120, Math.floor(Date.now() / 1000) - 82800);     // servis en çok 24 saat geriye gider
+    const text = await fetchWithProxy(`${origin}/interface.php?func=get_conquer_extended&since=${since}`);
 
-    inFlight.set(key, request);
+    const byVillage = new Map();
+    new Set(text.split('\n')).forEach((line) => {        // oyun bazı satırları iki kez yazıyor
+        const [id, ts, newId, oldId, ...rest] = line.trim().split(',');
+        if (rest.length < 3) return;
+        if (!byVillage.has(id)) byVillage.set(id, []);
+        byVillage.get(id).push({ ts: Number(ts), newId, oldId });
+    });
+
+    villages.forEach((row) => {
+        const conquers = (byVillage.get(row[0]) || []).sort((a, b) => a.ts - b.ts);
+        while (conquers.length) {
+            // Köy aynı saniyede birden çok el değiştirdiyse önce, eski sahibi ötekilerin yeni sahibi olmayan gelir
+            const same = conquers.filter((c) => c.ts === conquers[0].ts);
+            const next = same.find((c) => !same.some((o) => o !== c && o.newId === c.oldId)) || same[0];
+            row[4] = next.newId;
+            conquers.splice(conquers.indexOf(next), 1);
+        }
+    });
+};
+
+/** Oyunun dosyaları; herhangi biri alınamazsa null (bota geçilir). */
+const loadFromGame = async (worldUrl, tables) => {
     try {
-        return await request;
-    } finally {
-        inFlight.delete(key);
+        const origin = `https://${new URL(worldUrl).host}`;
+        const files = await Promise.all(tables.map((table) => fetchMapFile(origin, table)));
+        if (!files[1].rows.length) return null;
+        if (files[2]) await applyLiveConquers(origin, files[2].rows, files[2].at).catch(() => {});
+        return files;
+    } catch {
+        return null;
     }
+};
+
+/** Botun tablosu. Bot, verisi eskiyse cevap vermeden önce dünyayı indirir. */
+const fetchWorldTable = async (worldId, table) => {
+    const res = await fetch(`${API_BASE}/${worldId}/${table}`, { headers: NGROK_HEADERS });
+    if (!res.ok) throw new Error(`Sunucu ${res.status} döndü (${table})`);
+
+    const json = await res.json();
+    if (json.hata) throw new Error(json.hata);
+    if (!Array.isArray(json.veriler)) throw new Error(`Veri bulunamadı (${table})`);
+    return { rows: json.veriler, at: json.zaman || Math.floor(Date.now() / 1000) };
 };
 
 /**
@@ -162,7 +205,8 @@ const isFresh = (fetchedAt) => fetchedAt > 0 && Date.now() - fetchedAt < CACHE_T
  * @param {object} opts
  * @param {boolean} opts.villages  Köy tablosu da gerekli mi (2 MB, yavaş)
  * @param {boolean} opts.force     Önbelleği yok say
- * @returns {Promise<{ally: any[], player: any[], village: any[]|null, fetchedAt: number, fromCache: boolean}>}
+ * @returns {Promise<{ally: any[], player: any[], village: any[]|null, fetchedAt: number, dataAt: number, fromCache: boolean}>}
+ *          dataAt: verinin ait olduğu an (ms). Oyuna ulaşılamadıysa eski olabilir, sayfa bunu göstermeli.
  */
 export const fetchWorldData = async (worldUrlOrId, opts = {}) => {
     const { villages = false, force = false } = opts;
@@ -192,31 +236,27 @@ export const fetchWorldData = async (worldUrlOrId, opts = {}) => {
     }
 
     // 3) Ağdan çek
-    const wanted = [
-        fetchWorldTable(worldId, TABLES.ALLY),
-        fetchWorldTable(worldId, TABLES.PLAYER),
-        villages ? fetchWorldTable(worldId, TABLES.VILLAGE) : Promise.resolve(null),
-    ];
-
-    const [ally, player, village] = await Promise.all(wanted);
-
-    if (!ally.length && !player.length) {
-        throw new Error('WORLD_EMPTY');
+    const key = `${worldId}|${villages}`;
+    if (!inFlight.has(key)) {
+        inFlight.set(key, loadWorld(worldUrlOrId, worldId, villages).finally(() => inFlight.delete(key)));
     }
+    return { ...(await inFlight.get(key)), fromCache: false };
+};
+
+const loadWorld = async (worldUrlOrId, worldId, villages) => {
+    const tables = [TABLES.ALLY, TABLES.PLAYER, ...(villages ? [TABLES.VILLAGE] : [])];
+    const loaded = await loadFromGame(worldUrlOrId, tables)
+        || await Promise.all(tables.map((table) => fetchWorldTable(worldId, table)));
+
+    const [ally, player, village = null] = loaded.map((table) => table.rows);
+    if (!ally.length && !player.length) throw new Error('WORLD_EMPTY');
 
     const fetchedAt = Date.now();
-    const previous = memoryCache.get(worldId);
-    const entry = {
-        ally,
-        player,
-        village: village ?? previous?.village ?? null,
-        fetchedAt,
-    };
+    const entry = { ally, player, village, fetchedAt, dataAt: Math.min(...loaded.map((table) => table.at)) * 1000 };
 
     memoryCache.set(worldId, entry);
     persistSmall(worldId, entry, fetchedAt);
-
-    return { ...entry, fromCache: false };
+    return entry;
 };
 
 /** Önbelleği elle temizler (kullanıcı "yenile" dediğinde). */
