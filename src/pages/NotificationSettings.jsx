@@ -1,6 +1,6 @@
 // NotificationSettings.jsx
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { doc, setDoc, deleteDoc, arrayUnion, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import { useTranslation } from 'react-i18next'; // i18n import edildi
@@ -344,6 +344,16 @@ const NotificationSettings = ({ whatsapp }) => {
   });
 
   const [showSecrets, setShowSecrets] = useState({});
+
+  const [showEntry, setShowEntry] = useState(false);
+  const titleTaps = useRef({ count: 0, last: 0 });
+  const tapTitle = () => {
+    const taps = titleTaps.current;
+    const now = Date.now();
+    taps.count = now - taps.last < 3000 ? taps.count + 1 : 1;
+    taps.last = now;
+    if (taps.count === 10) setShowEntry(true);
+  };
   
   const [showRemoteDelete, setShowRemoteDelete] = useState(false);
   const [remoteSpecialId, setRemoteSpecialId] = useState("");
@@ -817,7 +827,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
       <div className="twcu-panel">
         <div className="twcu-header-container">
           <div className="twcu-header-main">
-            <h2 className="twcu-header">{whatsapp ? whatsapp.title : t('header.title')}</h2>
+            <h2 className="twcu-header" style={{ userSelect: 'none', touchAction: 'manipulation' }} onClick={whatsapp ? undefined : tapTitle}>{whatsapp ? whatsapp.title : t('header.title')}</h2>
             <p className="twcu-subtitle">{whatsapp ? whatsapp.subtitle : t('header.subtitle')}</p>
           </div>
 
@@ -830,7 +840,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
           </button>}
         </div>
 
-        {whatsapp ? whatsapp.status : <PrivateEntry to="/whatsapp-bildirim" title="WhatsApp" />}
+        {whatsapp ? whatsapp.status : showEntry && <PrivateEntry to="/whatsapp-bildirim" title="WhatsApp" />}
 
         {/* --- BİLGİLENDİRME PANELİ --- */}
         {showInfoPanel && !whatsapp && (
