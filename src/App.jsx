@@ -24,6 +24,7 @@ const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
 const Search = lazy(() => import('./pages/Search'));
+const WhatsappNotifications = lazy(() => import('./pages/WhatsappNotifications'));      // şifreli, girişi bildirim ayarlarında
 const IsinTakibi = lazy(() => import('./pages/IsinTakibi'));      // şifreli, menüde yok; girişi harita analizi sayfasında
 
 import './App.css';
@@ -145,6 +146,7 @@ function App() {
                         <Route path="/search" element={<Search />} />
                         <Route path="/map-analysis" element={<MapAnalysis />} />
                         <Route path="/isin-takibi" element={<IsinTakibi />} />
+                        <Route path="/whatsapp-bildirim" element={<WhatsappNotifications />} />
                         <Route path="/map-generator" element={<MapGenerator />} />
                         <Route path="/production-data" element={<ProductionData />} />
                         <Route path="/church-planner" element={<ChurchPlanner />} />

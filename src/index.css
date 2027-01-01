@@ -283,3 +283,13 @@ hr {
 .isin-login button { height: 40px; padding: 0 20px; border: none; border-radius: var(--r-sm); background: var(--gold); color: var(--text-on-gold); font-weight: 700; }
 .isin-login button:disabled { opacity: 0.5; }
 .isin-login-error { margin: 10px 0 0; color: var(--danger); font-size: 14px; }
+
+/* WhatsApp bildirimleri: bağlantı durumu */
+.wa-status { margin: 0 0 24px; padding: 16px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-2); font-size: 14px; }
+.wa-status p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.wa-status > p:last-child { margin: 12px 0 0; }
+.wa-status .is-on { color: var(--success, #4ade80); }
+.wa-status .is-off { color: var(--danger); }
+.wa-status > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.wa-status button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-3); color: var(--text); font-weight: 600; cursor: pointer; }
+.twcu-panel > .isin-login { margin-bottom: 24px; padding: 16px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); }

@@ -9,6 +9,7 @@ import { fetchWorldData, extractWorldId, cleanWorldUrl, cleanString } from '../u
 import { findIncomplete, watchPayload } from '../utils/watchSettings';
 import { intlLocale } from '../utils/format';
 import { AreaWatch, WarReports } from '../components/WatchCards';
+import PrivateEntry from '../components/PrivateEntry';
 import './NotificationSettings.css';
 
 const IconGains = () => (
@@ -306,7 +307,11 @@ const createEmptyConfig = () => ({
   warReports: []
 });
 
-const NotificationSettings = () => {
+/**
+ * whatsapp verilirse aynı form WhatsApp profillerini düzenler: Telegram alanları, Special ID ve Firebase devre dışı,
+ * kayıt { title, subtitle, status, initial, save(profiller) } üzerinden VDS'deki bota gider.
+ */
+const NotificationSettings = ({ whatsapp }) => {
   const { t } = useTranslation('translation', { keyPrefix: 'notificationSettings' });
   // Sayfa dışı (genel) anahtarlar için ön eksiz çevirici
   const { t: tGlobal, i18n } = useTranslation();
@@ -325,8 +330,12 @@ const NotificationSettings = () => {
     pointDrop: { label: t('filters.pointDrop'), icon: <span aria-hidden="true">📉</span> }
   };
 
+  // WhatsApp hareketli haritayı oynatmaz
+  const reportKeys = periodicReportKeys.filter(key => !whatsapp || key !== 'mapVideo');
+
   // --- STATE YÖNETİMİ ---
   const [configs, setConfigs] = useState(() => {
+    if (whatsapp) return whatsapp.initial.length ? whatsapp.initial : [createEmptyConfig()];
     return storage.get('twcu_configs_multi', [createEmptyConfig()]);
   });
 
@@ -339,7 +348,7 @@ const NotificationSettings = () => {
   const [showRemoteDelete, setShowRemoteDelete] = useState(false);
   const [remoteSpecialId, setRemoteSpecialId] = useState("");
 
-  useEffect(() => { storage.set('twcu_configs_multi', configs); }, [configs]);
+  useEffect(() => { if (!whatsapp) storage.set('twcu_configs_multi', configs); }, [configs, whatsapp]);
   useEffect(() => { storage.set('twcu_infoPanel', showInfoPanel); }, [showInfoPanel]);
 
   // --- YARDIMCI FONKSİYONLAR ---
@@ -371,6 +380,10 @@ const NotificationSettings = () => {
     const specialId = configToDelete.globalSettings?.specialId;
 
     if (window.confirm(t('alerts.confirmDeleteProfile'))) {
+      // Silinen hemen bottan da gider; öteki profillerin kaydedilmemiş değişiklikleri bottaki hâliyle bırakılır
+      const saved = whatsapp?.initial.filter(c => c.uiId !== configToDelete.uiId);
+      if (whatsapp && saved.length < whatsapp.initial.length && !await saveWhatsapp(saved)) return;
+
       // Eğer kullanıcının daha önceden oluşmuş bir Special ID'si varsa, Firebase'den vur!
       if (specialId && specialId !== "[EMPTY]") {
         try {
@@ -387,6 +400,10 @@ const NotificationSettings = () => {
       setConfigs(prev => prev.filter((_, i) => i !== cIndex));
     }
   };
+
+  const saveWhatsapp = (list) => whatsapp.save(list.map(config => ({
+    id: String(config.uiId), ekran: config, yuk: generateConfigPayload(config)
+  })));
 
   const generateSpecialId = async (cIndex, currentId) => {
     if (currentId && currentId.length > 0) {
@@ -702,6 +719,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
     let successCount = 0;
     let errorCount = 0;
     let newLicensesToAdd = [];
+    const ready = [];
 
     for (let i = 0; i < configs.length; i++) {
       const config = configs[i];
@@ -716,7 +734,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
         return;
       }
 
-      if (!specialId || specialId === "[EMPTY]") {
+      if (!whatsapp && (!specialId || specialId === "[EMPTY]")) {
         // Profil adını değişken olarak gönderiyoruz
         alert(t('alerts.specialIdEmpty', { name: profileName }));
         return;
@@ -726,6 +744,11 @@ const validateAndAddHighlight = async (cIndex, config) => {
       if (incomplete) {
         alert(`${profileName} · ${t(incomplete === 'area' ? 'area.bad' : 'war.empty')}`);
         return;
+      }
+
+      if (whatsapp) {
+        ready.push(config);
+        continue;
       }
 
       try {
@@ -738,6 +761,13 @@ const validateAndAddHighlight = async (cIndex, config) => {
         console.error("Kayıt hatası: ", error);
         errorCount++;
       }
+    }
+
+    if (whatsapp) {
+      if (ready.length === 0) alert(t('alerts.saveNoData'));
+      else if (!await saveWhatsapp(ready)) alert(t('alerts.saveError', { count: ready.length }));
+      else alert(t('alerts.saveSuccess', { count: ready.length }));
+      return;
     }
 
     if (newLicensesToAdd.length > 0) {
@@ -787,21 +817,23 @@ const validateAndAddHighlight = async (cIndex, config) => {
       <div className="twcu-panel">
         <div className="twcu-header-container">
           <div className="twcu-header-main">
-            <h2 className="twcu-header">{t('header.title')}</h2>
-            <p className="twcu-subtitle">{t('header.subtitle')}</p>
+            <h2 className="twcu-header">{whatsapp ? whatsapp.title : t('header.title')}</h2>
+            <p className="twcu-subtitle">{whatsapp ? whatsapp.subtitle : t('header.subtitle')}</p>
           </div>
 
-          <button
+          {!whatsapp && <button
             onClick={() => setShowInfoPanel(!showInfoPanel)}
             className="twcu-info-btn"
           >
             <IconInfo />
             <span>{showInfoPanel ? t('header.hideInfo') : t('header.showInfo')}</span>
-          </button>
+          </button>}
         </div>
 
+        {whatsapp ? whatsapp.status : <PrivateEntry to="/whatsapp-bildirim" title="WhatsApp" />}
+
         {/* --- BİLGİLENDİRME PANELİ --- */}
-        {showInfoPanel && (
+        {showInfoPanel && !whatsapp && (
           <div style={{
             backgroundColor: 'var(--surface-3)',
             borderLeft: '4px solid #ef4444',
@@ -891,7 +923,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                     </div>
 
                     {/* --- 2. Special ID Field (Gizle/Göster ve Üret Butonu) --- */}
-                    <div className="form-group">
+                    {!whatsapp && <div className="form-group">
                       <label>
                         {t('settings.specialIdLabel')}
                         <span className="required-badge">{t('settings.required')}</span>
@@ -924,7 +956,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                           ⚙️ {t('settings.generateIdBtn')}
                         </button>
                       </div>
-                    </div>
+                    </div>}
 
                     {/* --- 3. World Link Field --- */}
                     <div className="form-group">
@@ -1006,6 +1038,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                     </div>
 
                     
+                    {!whatsapp && <>
                     {/* --- 4. Bot Token Field (Gizle/Göster Var) --- */}
                     <div className="form-group">
                       <label>{t('settings.botTokenLabel')}</label>
@@ -1047,6 +1080,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                         </button>
                       </div>
                     </div>
+                    </>}
 
                   </div>
                 </div>
@@ -1248,7 +1282,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                                 <select className="twcu-input" style={{ width: '270px', maxWidth: '100%', cursor: 'pointer' }}
                                   value={rules.quietMode}
                                   onChange={(e) => setRule('quietMode', e.target.value)}>
-                                  {quietModes.map(m => <option key={m} value={m}>{t(`rules.${m}`)}</option>)}
+                                  {quietModes.filter(m => !whatsapp || m !== 'silent').map(m => <option key={m} value={m}>{t(`rules.${m}`)}</option>)}
                                 </select>
                               </label>
                               <small style={{ color: 'var(--text-3)' }}>
@@ -1276,7 +1310,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                       </p>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {periodicReportKeys.map(key => {
+                        {reportKeys.map(key => {
                           const disabled = key === 'mapVideo' ? !pr.weeklyReport
                             : key === 'dailyGrowth' ? !pr.dailyReport
                             : reportExtraKeys.includes(key) && !pr.dailyReport && !pr.weeklyReport;
@@ -1296,7 +1330,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
                           );
                         }).flatMap((toggle, i) => {
                           // Günlük: saat · Haftalık: gün + saat (açıkken)
-                          const key = periodicReportKeys[i];
+                          const key = reportKeys[i];
                           const setPr = (alan, deger) => updateConfig(cIndex, 'periodicReports', null, { ...pr, [alan]: deger });
                           if (key === 'dailyReport' && pr.dailyReport) {
                             return [toggle, (
@@ -1494,7 +1528,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
           💾 {t('settings.saveAllConfigs')}
         </button>
         {/* --- UZAKTAN (DIŞARIDAN) PROFIL SİLME LİNKİ --- */}
-        <div style={{ marginTop: '20px', textAlign: 'center' }}>
+        {!whatsapp && <div style={{ marginTop: '20px', textAlign: 'center' }}>
           <button
             onClick={() => setShowRemoteDelete(!showRemoteDelete)}
             style={{
@@ -1553,7 +1587,7 @@ const validateAndAddHighlight = async (cIndex, config) => {
               </button>
             </div>
           )}
-        </div>
+        </div>}
 
       </div>
     </div>

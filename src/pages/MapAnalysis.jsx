@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import storage from '../utils/storage';
 import {
     fetchWorldData,
@@ -11,8 +10,7 @@ import {
     bumpStat,
     getCacheTime,
 } from '../utils/twApi';
-import { hasSession } from '../utils/isinApi';
-import IsinLogin from '../components/IsinLogin';
+import PrivateEntry from '../components/PrivateEntry';
 import './MapAnalysis.css';
 
 const calculateContinent = (x, y) => Math.floor(y / 100) * 10 + Math.floor(x / 100);
@@ -25,23 +23,6 @@ const textToRows = (txt) =>
         .filter(Boolean)
         .map((line) => line.split(','));
 
-
-/** Yalnız sahibinin girdiği ışın takibi sayfasının kapısı; şifreyi bot denetler. */
-const PrivateEntry = () => {
-    const { t } = useTranslation('translation', { keyPrefix: 'mapAnalysis.private' });
-    const navigate = useNavigate();
-    const open = () => navigate('/isin-takibi');
-    return (
-        <div className="ma-box">
-            {hasSession() ? (
-                <div className="isin-login"><h3>🔒 {t('title')}</h3><div><button type="button" onClick={open}>{t('open')}</button></div></div>
-            ) : (
-                <IsinLogin text={{ title: t('title'), password: t('password'), enter: t('enter'), wait: '…' }} onDone={open}
-                    errorText={(code) => t({ yanlis: 'wrong', bekle: 'tooMany' }[code] || 'offline')} />
-            )}
-        </div>
-    );
-};
 
 const MapAnalysis = () => {
     const { t } = useTranslation();
@@ -318,7 +299,7 @@ const MapAnalysis = () => {
                 </div>
             </div>
 
-            <PrivateEntry />
+            <div className="ma-box"><PrivateEntry to="/isin-takibi" /></div>
 
             <div style={{textAlign: 'right', marginTop: '10px'}}>
                 <button className="ma-btn ma-btn-danger" style={{width: 'auto'}} onClick={handleClearData}>{t('mapAnalysis.sections.clearStorageBtn')}</button>
