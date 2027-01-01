@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Özel takip",
+      "password": "Şifre",
+      "enter": "Giriş",
+      "open": "Sayfayı aç",
+      "wrong": "Şifre yanlış.",
+      "tooMany": "Çok fazla yanlış deneme. 15 dakika bekle.",
+      "offline": "Sunucuya ulaşılamadı."
+    },
     "title": "Kıta & Harita Analiz",
     "bypassActive": "🕵️ Bypass Aktif",
     "bypassAlertOn": "🕵️ GİZLİ MOD AKTİF: 1 Saatlik bekleme süresi bypass edildi! Artık her seferinde taze veri çekilecek.",

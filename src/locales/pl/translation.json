@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Prywatne śledzenie",
+      "password": "Hasło",
+      "enter": "Zaloguj",
+      "open": "Otwórz stronę",
+      "wrong": "Błędne hasło.",
+      "tooMany": "Zbyt wiele błędnych prób. Poczekaj 15 minut.",
+      "offline": "Serwer jest niedostępny."
+    },
     "title": "Analiza kontynentu i mapy",
     "bypassActive": "🕵️ Bypass aktywny",
     "bypassAlertOn": "🕵️ TRYB SEKRETNY AKTYWNY: czas oczekiwania 1 godziny ominięty! Świeże dane będą pobierane za każdym razem.",

@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privé volgen",
+      "password": "Wachtwoord",
+      "enter": "Inloggen",
+      "open": "Pagina openen",
+      "wrong": "Onjuist wachtwoord.",
+      "tooMany": "Te veel foute pogingen. Wacht 15 minuten.",
+      "offline": "De server is niet bereikbaar."
+    },
     "title": "Continent & Kaart Analyse",
     "bypassActive": "🕵️ Bypass Actief",
     "bypassAlertOn": "🕵️ GEHEIME MODUS ACTIEF: 1-uur wacht tijd omzeild! Verse data zal elke keer worden opgehaald.",

@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Zasebno spremljanje",
+      "password": "Geslo",
+      "enter": "Prijava",
+      "open": "Odpri stran",
+      "wrong": "Napačno geslo.",
+      "tooMany": "Preveč napačnih poskusov. Počakaj 15 minut.",
+      "offline": "Strežnik ni dosegljiv."
+    },
     "title": "Analiza celine in zemljevida",
     "bypassActive": "🕵️ Obvod aktiven",
     "bypassAlertOn": "🕵️ SKRIVNI NAČIN AKTIVEN: Čas čakanja 1 ure zaobiden! Sveži podatki bodo pridobljeni vsakič.",

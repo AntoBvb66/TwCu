@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Urmărire privată",
+      "password": "Parolă",
+      "enter": "Intră",
+      "open": "Deschide pagina",
+      "wrong": "Parolă greșită.",
+      "tooMany": "Prea multe încercări greșite. Așteaptă 15 minute.",
+      "offline": "Serverul nu poate fi contactat."
+    },
     "title": "Analiză Continent & Hartă",
     "bypassActive": "🕵️ Bypass Activ",
     "bypassAlertOn": "🕵️ MOD SECRET ACTIV: timpul de așteptare de 1 oră ocolit! Date noi vor fi preluate de fiecare dată.",

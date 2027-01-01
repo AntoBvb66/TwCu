@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Acompanhamento privado",
+      "password": "Senha",
+      "enter": "Entrar",
+      "open": "Abrir página",
+      "wrong": "Senha incorreta.",
+      "tooMany": "Muitas tentativas erradas. Espere 15 minutos.",
+      "offline": "Não foi possível acessar o servidor."
+    },
     "title": "Análise de Continente e Mapa",
     "bypassActive": "🕵️ Bypass Ativo",
     "bypassAlertOn": "🕵️ MODO SECRETO ATIVO: tempo de espera de 1 hora ignorado! Dados frescos serão buscados toda vez.",

@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Private tracking",
+      "password": "Password",
+      "enter": "Log in",
+      "open": "Open page",
+      "wrong": "Wrong password.",
+      "tooMany": "Too many wrong attempts. Wait 15 minutes.",
+      "offline": "The server cannot be reached."
+    },
     "title": "Continent & Map Analysis",
     "bypassActive": "🕵️ Bypass Active",
     "bypassAlertOn": "🕵️ SECRET MODE ACTIVE: 1-Hour wait time bypassed! Fresh data will be fetched every time.",

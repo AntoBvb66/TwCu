@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privater Bereich",
+      "password": "Passwort",
+      "enter": "Anmelden",
+      "open": "Seite öffnen",
+      "wrong": "Falsches Passwort.",
+      "tooMany": "Zu viele Fehlversuche. Warte 15 Minuten.",
+      "offline": "Server nicht erreichbar."
+    },
     "title": "Kontinent- & Kartenanalyse",
     "bypassActive": "🕵️ Bypass aktiv",
     "bypassAlertOn": "🕵️ GEHEIMMODUS AKTIV: 1-stündige Wartezeit umgangen! Frische Daten werden jedes Mal abgerufen.",

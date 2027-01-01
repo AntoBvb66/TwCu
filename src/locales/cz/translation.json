@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Soukromé sledování",
+      "password": "Heslo",
+      "enter": "Přihlásit",
+      "open": "Otevřít stránku",
+      "wrong": "Nesprávné heslo.",
+      "tooMany": "Příliš mnoho chybných pokusů. Počkej 15 minut.",
+      "offline": "Server není dostupný."
+    },
     "title": "Analýza kontinentu a mapy",
     "bypassActive": "🕵️ Obcházení aktivní",
     "bypassAlertOn": "🕵️ TAJNÝ REŽIM AKTIVNÍ: čekání 1 hodiny je obcházeno! Čerstvá data budou načtena při každém spuštění.",

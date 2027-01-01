@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privat spårning",
+      "password": "Lösenord",
+      "enter": "Logga in",
+      "open": "Öppna sidan",
+      "wrong": "Fel lösenord.",
+      "tooMany": "För många felaktiga försök. Vänta 15 minuter.",
+      "offline": "Servern kan inte nås."
+    },
     "title": "Kontinent- & Kartanalys",
     "bypassActive": "🕵️ Kringgå Aktivt",
     "bypassAlertOn": "🕵️ HEMLIGT LÄGE AKTIVT: 1-timmars väntetid kringåtgången! Ny data hämtas varje gång.",

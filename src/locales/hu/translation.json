@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privát követés",
+      "password": "Jelszó",
+      "enter": "Belépés",
+      "open": "Oldal megnyitása",
+      "wrong": "Hibás jelszó.",
+      "tooMany": "Túl sok hibás próbálkozás. Várj 15 percet.",
+      "offline": "A szerver nem érhető el."
+    },
     "title": "Анализа на континент и мапа",
     "bypassActive": "🕵️ Заобиколување активно",
     "bypassAlertOn": "🕵️ ТАЕН РЕЖИМ АКТИВЕН: 1-часовно време на чекање заобиколено! Секогаш ќе се преземаат свежи податоци.",

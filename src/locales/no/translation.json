@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privat sporing",
+      "password": "Passord",
+      "enter": "Logg inn",
+      "open": "Åpne siden",
+      "wrong": "Feil passord.",
+      "tooMany": "For mange feil forsøk. Vent 15 minutter.",
+      "offline": "Serveren kan ikke nås."
+    },
     "title": "Kontinent- og kartanalyse",
     "bypassActive": "🕵️ Omgåelse aktiv",
     "bypassAlertOn": "🕵️ HEMMELIG MODUS AKTIV: 1-times ventetid omgått! Ny data vil hentes hver gang.",

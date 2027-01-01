@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Privatno praćenje",
+      "password": "Lozinka",
+      "enter": "Prijava",
+      "open": "Otvori stranicu",
+      "wrong": "Pogrešna lozinka.",
+      "tooMany": "Previše pogrešnih pokušaja. Pričekaj 15 minuta.",
+      "offline": "Poslužitelj nije dostupan."
+    },
     "title": "Analiza kontinenata i karata",
     "bypassActive": "🕵️ Bypass aktivan",
     "bypassAlertOn": "🕵️ TAJNI NAČIN AKTIVAN: 1-satno vrijeme čekanja zaobiđeno! Svježi podaci će se dohvaćati svaki put.",

@@ -776,6 +776,15 @@
     }
   },
   "mapAnalysis": {
+    "private": {
+      "title": "Suivi privé",
+      "password": "Mot de passe",
+      "enter": "Connexion",
+      "open": "Ouvrir la page",
+      "wrong": "Mot de passe incorrect.",
+      "tooMany": "Trop d'essais incorrects. Attends 15 minutes.",
+      "offline": "Serveur injoignable."
+    },
     "title": "Analyse Continent & Carte",
     "bypassActive": "🕵️ Contournement Actif",
     "bypassAlertOn": "🕵️ MODE SECRET ACTIF : Temps d'attente de 1 heure contourné ! De nouvelles données seront récupérées à chaque fois.",
