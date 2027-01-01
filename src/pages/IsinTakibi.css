@@ -68,5 +68,6 @@
 
 .it-settings { display: flex; flex-direction: column; gap: 14px; }
 .it-settings .hs-notice { margin: 0; }
+.hs-form label.it-short:has(option[value="iki"]) { flex-basis: 220px; }
 .it-check { display: flex; align-items: center; gap: 10px; }
 .it-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

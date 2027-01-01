@@ -369,7 +369,13 @@ const Settings = ({ t, world, act, telegram }) => {
                 <label className="it-short">{t('every')}<select value={form.dk} onChange={set('dk')}>{[3, 4, 5, 6].map((n) => <option key={n} value={n}>{t('min', { n })}</option>)}</select></label>
             </div>
             <h2>{t('set_tg')}</h2>
-            {!telegram && <p className="hs-notice">{t('noTg')}</p>}
+            {/* hedef alanını tanımayan eski bot seçimi saklayamaz: o zaman hiç gösterilmez */}
+            {form.hedef && (
+                <div className="hs-form"><label className="it-short">{t('target')}<select value={form.hedef} onChange={set('hedef')}>
+                    <option value="tg">Telegram</option><option value="wa">WhatsApp</option><option value="iki">Telegram + WhatsApp</option>
+                </select></label></div>
+            )}
+            {!telegram && form.hedef !== 'wa' && <p className="hs-notice">{t('noTg')}</p>}
             <label className="it-check"><input type="checkbox" checked={form.goc} onChange={set('goc')} />{t('tgMig')}</label>
             {form.goc && (
                 <div className="hs-form">
