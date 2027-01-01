@@ -10,6 +10,10 @@ import { createFormat } from '../utils/format';
 import LineChart from '../components/LineChart';
 import IsinLogin from '../components/IsinLogin';
 import IsinMap from '../components/IsinMap';
+import IsinContinentCards from '../components/IsinContinentCards';
+import IsinRank from '../components/IsinRank';
+import IsinRules from '../components/IsinRules';
+import { Place, When } from '../components/IsinPlace';
 import './Search.css';
 import './IsinTakibi.css';
 
@@ -27,7 +31,6 @@ const NONE = [];
 const now = () => Math.floor(Date.now() / 1000);
 const toInput = (ts) => new Date(ts * 1000 - new Date(ts * 1000).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const fromInput = (text) => (text ? Math.floor(new Date(text).getTime() / 1000) : null);
-const splitList = (text) => text.split(',').map((x) => x.trim()).filter(Boolean);
 
 // ---------------------------------------------------------------------------
 // TAKİP EKLEME VE LİSTE
@@ -105,10 +108,6 @@ const Filters = ({ t, value, onChange, events, children }) => {
     );
 };
 
-const Place = ({ x, y }) => (x === null ? '–' : <span className="hs-num">{x}|{y} <small>K{continent(x, y)}</small></span>);
-
-const When = ({ o, format }) => <span className="hs-num">{format.time(o.an1)}{o.an2 > o.an1 && ` – ${format.hour(o.an2)}`}</span>;
-
 const Beams = ({ t, format, events, migrations, nameOf, tribeOf }) => {
     const [filter, setFilter] = useState(EMPTY);
     const [selected, setSelected] = useState(null);
@@ -120,6 +119,19 @@ const Beams = ({ t, format, events, migrations, nameOf, tribeOf }) => {
     }, [beams]);
     const shown = useMemo(() => filterEvents(beams, filter, nameOf), [beams, filter, nameOf]);
     const rows = useMemo(() => [...shown].reverse(), [shown]);
+    const people = useMemo(() => new Set(shown.map((o) => o.s1)).size, [shown]);
+    const days = useMemo(() => {
+        const sums = new Map();
+        rows.forEach((o) => {
+            const day = format.day(o.an2);
+            if (!sums.has(day)) sums.set(day, { n: 0, who: new Set(), to: new Map() });
+            const s = sums.get(day);
+            s.n += 1;
+            s.who.add(o.s1);
+            s.to.set(o.to, (s.to.get(o.to) || 0) + 1);
+        });
+        return [...sums];
+    }, [rows, format]);
     const who = (o) => `${nameOf(o.s1)} (${o.k1 || t('noTribe')})`;
     const describeBeam = (o) => [who(o), `${o.x1}|${o.y1} → ${o.x2}|${o.y2}`, format.time(o.an2)];
 
@@ -136,7 +148,17 @@ const Beams = ({ t, format, events, migrations, nameOf, tribeOf }) => {
             ))}</div>}
             <div className="hs-box">
                 <Filters t={t} value={filter} onChange={setFilter} events={beams} />
-                <p className="hs-note it-count">{t('shown', { n: format.number(rows.length) })}</p>
+                <p className="it-scope">{t('shown', { n: format.number(rows.length), p: format.number(people) })}</p>
+                {days.length > 0 && (
+                    <details className="it-days"><summary>{t('byDay')}</summary>
+                        <div className="hs-scroll it-table"><table className="hs-table">
+                            <thead><tr>{['day', 'e_isin', 'players', 'target_k'].map((k) => <th key={k}>{t(k)}</th>)}</tr></thead>
+                            <tbody>{days.map(([day, s]) => (
+                                <tr key={day}><td>{day}</td><td className="hs-num">{format.number(s.n)}</td><td className="hs-num">{format.number(s.who.size)}</td>
+                                    <td className="hs-num">{[...s.to].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `K${k} ${n}`).join(' · ')}</td></tr>))}</tbody>
+                        </table></div>
+                    </details>
+                )}
                 {rows.length === 0 ? <p className="hs-note">{t('noBeams')}</p> : (
                     <>
                         <IsinMap t={t} villages={null} beams={shown} marks={NONE} describeBeam={describeBeam}
@@ -216,11 +238,26 @@ const OtherEvents = ({ t, format, events, nameOf }) => {
 // KITALAR
 // ---------------------------------------------------------------------------
 
-const Continents = ({ t, format, data }) => {
+// [anahtar, değer(kıta satırı, bütün kıtalar), yüzde mi]; satır: [oyuncu köyü, barbar, oyuncu, [[klan, köy]], barbar bonus, oyuncu bonus]
+const share = (part, whole) => (whole ? (100 * part) / whole : 0);
+const bonusOf = (v) => (v.length > 5 ? v[4] + v[5] : undefined);        // bonus sayılmayan eski kayıtta yok
+const METRICS = [
+    ['oyuncu_koy', (v) => v[0]], ['yogunluk', (v, all) => share(v[0], all[0]), true],
+    ['barbar_koy', (v) => v[1]], ['barbar', (v) => share(v[1], v[0] + v[1]), true],
+    ['bonus_koy', bonusOf], ['bonus', (v) => (bonusOf(v) === undefined ? undefined : share(bonusOf(v), v[0] + v[1])), true],
+];
+const WINDOWS = [0, 1, 6, 24, 72, 168];
+const EMPTY_K = [0, 0, 0, [], 0, 0];
+const sumAll = (ks) => Object.values(ks).reduce((a, v) => [a[0] + v[0], a[1] + v[1], 0, [], ...(v.length > 5 && a.length > 5 ? [a[4] + v[4], a[5] + v[5]] : [])], EMPTY_K);
+
+const Continents = ({ t, format, data, base, events, nameOf, tribeOf }) => {
     const { seri, acilis, oyuncular } = data;
-    const first = seri[0][1];
-    const last = seri[seri.length - 1][1];
-    const rows = useMemo(() => Object.entries(last).map(([k, v]) => ({ k, v, old: first[k] || [0, 0, 0, []] })).sort((a, b) => b.v[0] - a.v[0]), [first, last]);
+    const [hours, setHours] = useState(0);
+    const [lastAt, last] = seri[seri.length - 1];
+    const [firstAt, first] = useMemo(() => (hours ? [...seri].reverse().find(([ts]) => ts <= lastAt - hours * 3600 + 300) : null) || seri[0], [seri, hours, lastAt]);
+    const [allNow, allOld] = useMemo(() => [sumAll(last), sumAll(first)], [last, first]);
+    const rows = useMemo(() => Object.entries(last).map(([k, v]) => ({ k, v, old: first[k] || EMPTY_K })).sort((a, b) => b.v[0] - a.v[0]), [first, last]);
+    const bonus = useMemo(() => (Object.values(last).every((v) => v.length > 5) ? Object.fromEntries(Object.entries(last).map(([k, v]) => [k, bonusOf(v)])) : undefined), [last]);
     const [picked, setPicked] = useState(() => rows.slice(0, 4).map((r) => r.k));
     const [metric, setMetric] = useState(0);
     const toggle = (k) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : p.length < 4 ? [...p, k] : p));
@@ -232,34 +269,53 @@ const Continents = ({ t, format, data }) => {
         colors.current.set(k, LINE_COLORS.find((c) => !used.has(c)));
     });
     [...colors.current.keys()].forEach((k) => { if (!picked.includes(k)) colors.current.delete(k); });
-    const series = useMemo(() => picked.map((k) => ({ key: k, name: `K${k}`, color: colors.current.get(k), points: seri.map(([ts, v]) => [ts, v[k]?.[metric] || 0]) })), [picked, metric, seri]);
-    const change = (a, b) => (a === b ? '' : <small> {format.signed(a - b)}</small>);
+    const [metricKey, valueOf, isShare] = METRICS[metric];
+    const series = useMemo(() => {
+        const totals = seri.map(([, ks]) => sumAll(ks));
+        return picked.map((k) => ({
+            key: k, name: `K${k}`, color: colors.current.get(k),
+            points: seri.map(([ts, ks], i) => [ts, valueOf(ks[k] || (totals[i].length > 5 ? EMPTY_K : EMPTY_K.slice(0, 4)), totals[i])]).filter(([, v]) => v !== undefined),
+        }));
+    }, [picked, valueOf, seri]);
+    const chartFormat = useMemo(() => (isShare ? { ...format, number: format.percent, compact: format.percent } : format), [format, isShare]);
+    const count = (now, old) => (now === undefined ? '–' : <>{format.number(now)}{old !== undefined && old !== now && <small> {format.signed(now - old)}</small>}</>);
+    /** "%14,1 → %13,8"; aynı yazılıyorsa yalnız bugünkü */
+    const became = (now, old) => {
+        if (now === undefined) return '–';
+        const [a, b] = [old === undefined ? null : format.percent(old), format.percent(now)];
+        return a === null || a === b ? b : <><small>{a} →</small> {b}</>;
+    };
+    const cells = (v, old) => METRICS.map(([key, value, asShare]) => <td key={key} className="hs-num">{(asShare ? became : count)(value(v, allNow), value(old, allOld))}</td>);
 
     return (
         <div className="hs-box">
+            <div className="hs-form it-rank-filters">
+                <label className="it-short">{t('compare')}
+                    <select value={hours} onChange={(e) => setHours(Number(e.target.value))}>{WINDOWS.map((h) => <option key={h} value={h}>{h ? t('lastHours', { n: h }) : t('sinceStart')}</option>)}</select></label>
+            </div>
+            {base ? <IsinContinentCards {...{ t, format, base, events, bonus, nameOf, tribeOf }} since={firstAt} /> : <p className="hs-note" role="status">{t('wait')}</p>}
             <div className="hs-filters it-chart-head">
-                <select value={metric} onChange={(e) => setMetric(Number(e.target.value))} aria-label={t('t_cont')}>
-                    <option value={0}>{t('chartPlayers')}</option><option value={1}>{t('chartBarbs')}</option>
+                <select value={metric} onChange={(e) => setMetric(Number(e.target.value))} aria-label={t('metric')}>
+                    {METRICS.map(([key], i) => <option key={key} value={i}>{t(`m_${key}`)}</option>)}
                 </select>
                 <span className="hs-note">{t('pickK')}</span>
             </div>
             {seri.length < 3 ? <p className="hs-note">{t('chartWait')}</p>
-                : <LineChart series={series} from={seri[0][0]} to={seri[seri.length - 1][0]} format={format} label={t(metric ? 'chartBarbs' : 'chartPlayers')} />}
+                : <LineChart series={series} from={seri[0][0]} to={lastAt} format={chartFormat} label={t(`m_${metricKey}`)} />}
             <div className="hs-scroll it-table">
                 <table className="hs-table">
-                    <thead><tr><th>{t('continents')}</th><th>{t('chartPlayers')}</th><th>{t('barbs')}</th><th>{t('players')}</th><th>{t('lead')}</th><th>{t('opened')}</th></tr></thead>
+                    <thead><tr><th>{t('continents')}</th>{METRICS.map(([key]) => <th key={key}>{t(`mc_${key}`)}</th>)}<th>{t('players')}</th><th>{t('leads')}</th><th>{t('opened')}</th></tr></thead>
                     <tbody>
+                        <tr className="it-total"><td>{t('worldRow')}</td>{cells(allNow, allOld)}<td /><td /><td /></tr>
                         {rows.map(({ k, v, old }) => {
                             const open = acilis[k];
-                            const [tag, count] = v[3][0] || [];
                             return (
                                 <tr key={k}>
                                     <td><button type="button" className="it-link" aria-pressed={picked.includes(k)} onClick={() => toggle(k)}>
                                         <i className="it-key" style={{ background: picked.includes(k) ? colors.current.get(k) : 'transparent' }} />K{k}</button></td>
-                                    <td className="hs-num">{format.number(v[0])}{change(v[0], old[0])}</td>
-                                    <td className="hs-num">{format.number(v[1])}{change(v[1], old[1])}</td>
-                                    <td className="hs-num">{format.number(v[2])}{change(v[2], old[2])}</td>
-                                    <td>{tag ? <><bdi>{tag}</bdi> <small>{format.number(count)} · {Math.round((100 * count) / v[0])}%</small></> : '–'}</td>
+                                    {cells(v, old.length > 5 || first[k] ? old : EMPTY_K)}
+                                    <td className="hs-num">{count(v[2], old[2])}</td>
+                                    <td>{v[3].length ? v[3].slice(0, 3).map(([tag, n], i) => <span key={tag}>{i > 0 && ' · '}<bdi>{tag}</bdi> <small>{format.percent(share(n, v[0]))}</small></span>) : '–'}</td>
                                     <td>{!open ? '–' : !open[0] ? t('openedBefore') : <>{format.time(open[0])}{open[1] && (
                                         <small> · {open[2]}|{open[3]} · {t('via', { p: oyuncular[open[1]]?.[0] || `#${open[1]}`, e: t(`e_${open[4]}`) })}</small>)}</>}</td>
                                 </tr>
@@ -268,7 +324,7 @@ const Continents = ({ t, format, data }) => {
                     </tbody>
                 </table>
             </div>
-            <p className="hs-note it-count">± {t('since')} ({format.time(seri[0][0])})</p>
+            <p className="hs-note it-count">{t('compareNote', { t: format.time(firstAt) })} {t('contNote')}</p>
         </div>
     );
 };
@@ -345,21 +401,17 @@ const Timeline = ({ t, format, world, base, events, nameOf, tribeOf }) => {
 // AYARLAR
 // ---------------------------------------------------------------------------
 
-const Settings = ({ t, world, act, telegram }) => {
-    const [form, setForm] = useState(() => ({
-        son: toInput(world.son), dk: world.dk, ...world.ayar, tg_klan: world.ayar.tg_klan.join(', '), tg_kita: world.ayar.tg_kita.join(', '),
-    }));
+const Settings = ({ t, world, act }) => {
+    const [form, setForm] = useState(() => ({ son: toInput(world.son), dk: world.dk, dil: world.ayar.dil, goc_sayi: world.ayar.goc_sayi, goc_saat: world.ayar.goc_saat }));
     const [saved, setSaved] = useState(false);
-    const change = (key, value) => { setSaved(false); setForm({ ...form, [key]: value }); };
-    const set = (key) => (e) => change(key, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+    const set = (key) => (e) => { setSaved(false); setForm({ ...form, [key]: e.target.value }); };
     const run = (islem) => act(`/takip/${world.id}`, { islem });
     const submit = async (e) => {
         e.preventDefault();
         const { son, dk, ...ayar } = form;
         setSaved(await act(`/takip/${world.id}`, {
             // dakikaya yuvarlanan tarih, değiştirilmediyse olduğu gibi kalsın
-            islem: 'kaydet', son: son === toInput(world.son) ? world.son : fromInput(son), dk: Number(dk),
-            ayar: { ...ayar, tg_klan: splitList(ayar.tg_klan), tg_kita: splitList(ayar.tg_kita.toUpperCase().replace(/K/g, '')) },
+            islem: 'kaydet', son: son === toInput(world.son) ? world.son : fromInput(son), dk: Number(dk), ayar: { ...world.ayar, ...ayar },
         }));
     };
     return (
@@ -367,30 +419,14 @@ const Settings = ({ t, world, act, telegram }) => {
             <div className="hs-form">
                 <label>{t('end')}<input type="datetime-local" value={form.son} onChange={set('son')} required /></label>
                 <label className="it-short">{t('every')}<select value={form.dk} onChange={set('dk')}>{[3, 4, 5, 6].map((n) => <option key={n} value={n}>{t('min', { n })}</option>)}</select></label>
+                <label className="it-short">{t('tgLang')}<select value={form.dil} onChange={set('dil')}><option value="tr">Türkçe</option><option value="en">English</option></select></label>
             </div>
-            <h2>{t('set_tg')}</h2>
-            {/* hedef alanını tanımayan eski bot seçimi saklayamaz: o zaman hiç gösterilmez */}
-            {form.hedef && (
-                <div className="hs-form"><label className="it-short">{t('target')}<select value={form.hedef} onChange={set('hedef')}>
-                    <option value="tg">Telegram</option><option value="wa">WhatsApp</option><option value="iki">Telegram + WhatsApp</option>
-                </select></label></div>
-            )}
-            {!telegram && form.hedef !== 'wa' && <p className="hs-notice">{t('noTg')}</p>}
-            <label className="it-check"><input type="checkbox" checked={form.goc} onChange={set('goc')} />{t('tgMig')}</label>
-            {form.goc && (
-                <div className="hs-form">
-                    <label className="it-short">{t('migCount')}<input type="number" min="2" max="50" value={form.goc_sayi} onChange={set('goc_sayi')} required /></label>
-                    <label className="it-short">{t('migHours')}<input type="number" min="1" max="168" value={form.goc_saat} onChange={set('goc_saat')} required /></label>
-                </div>
-            )}
-            <label className="it-check"><input type="checkbox" checked={form.tg_isin} onChange={set('tg_isin')} />{t('tgBeams')}</label>
-            {form.tg_isin && (
-                <div className="hs-form">
-                    <label>{t('tgTribes')}<input type="text" value={form.tg_klan} onChange={set('tg_klan')} /></label>
-                    <label>{t('tgConts')}<input type="text" value={form.tg_kita} onChange={set('tg_kita')} /></label>
-                </div>
-            )}
-            <div className="hs-form"><label className="it-short">{t('tgLang')}<select value={form.dil} onChange={set('dil')}><option value="tr">Türkçe</option><option value="en">English</option></select></label></div>
+            <h2>{t('mig')}</h2>
+            <p className="hs-note">{t('migHint')}</p>
+            <div className="hs-form">
+                <label className="it-short">{t('migCount')}<input type="number" min="2" max="50" value={form.goc_sayi} onChange={set('goc_sayi')} required /></label>
+                <label className="it-short">{t('migHours')}<input type="number" min="1" max="168" value={form.goc_saat} onChange={set('goc_saat')} required /></label>
+            </div>
             <div className="it-actions">
                 <button type="submit" className="hs-primary">{t('save')}</button>
                 {saved && <span role="status">✅ {t('saved')}</span>}
@@ -407,17 +443,21 @@ const Settings = ({ t, world, act, telegram }) => {
 // SAYFA
 // ---------------------------------------------------------------------------
 
-const TABS = ['beams', 'events', 'cont', 'map', 'set'];
+const TABS = ['beams', 'rank', 'cont', 'map', 'events', 'rules', 'set'];
 
-const World = ({ t, format, world, act, telegram, fail }) => {
+const World = ({ t, lang, format, world, act, telegram, fail }) => {
     const [tab, setTab] = useState('beams');
     const [events, setEvents] = useState(null);
     const [migrations, setMigrations] = useState(NONE);
     const [names, setNames] = useState({});
     const [conts, setConts] = useState(null);
     const [base, setBase] = useState(null);
+    const [rank, setRank] = useState(null);
+    const [hours, setHours] = useState(24);
+    const [draft, setDraft] = useState(null);           // sıralamadaki 🔔 ile başlanan kural
     const list = useRef(NONE);
     const { id, son_an: scanned } = world;
+    const oldBot = !world.ayar.kurallar;                // VDS'de sıralamayı ve kuralları tanımayan eski sürüm
     const addNames = (more) => setNames((old) => ({ ...old, ...more }));
 
     // Yeni tarama olduysa yalnız sonraki olaylar istenir
@@ -443,7 +483,7 @@ const World = ({ t, format, world, act, telegram, fail }) => {
     }, [tab, id, scanned, fail]);
 
     useEffect(() => {
-        if (tab !== 'map' || !scanned || base) return undefined;
+        if (!['map', 'rank', 'cont'].includes(tab) || !scanned || base) return undefined;
         let alive = true;
         callIsin(`/takip/${id}/harita`).then((answer) => {
             if (!alive) return;
@@ -453,9 +493,29 @@ const World = ({ t, format, world, act, telegram, fail }) => {
         return () => { alive = false; };
     }, [tab, id, scanned, base, fail]);
 
+    useEffect(() => {
+        if ((tab !== 'rank' && tab !== 'rules') || !scanned || oldBot) return undefined;
+        let alive = true;
+        callIsin(`/takip/${id}/siralama?saat=${hours}`).then((answer) => {
+            if (!alive) return;
+            addNames(answer.adlar);
+            setRank(answer);
+        }).catch((err) => alive && fail(err));
+        return () => { alive = false; };
+    }, [tab, id, scanned, hours, oldBot, fail]);
+
+    const options = useMemo(() => {
+        const people = Object.values(rank?.adlar || {});
+        const sorted = (list) => [...new Set(list)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+        return { oyuncu: sorted(people.map(([name]) => name)), klan: sorted(people.map(([, tribe]) => tribe)),
+            kita: sorted((rank?.oyuncular || []).map(([, , , x, y]) => `K${continent(x, y)}`)) };
+    }, [rank]);
+    const addRule = (rule) => { setDraft(rule); setTab('rules'); };
+
+    const live = useMemo(() => (events || NONE).filter((o) => !o.gecmis), [events]);
     const nameOf = useCallback((who) => (who ? names[who]?.[0] || `#${who}` : ''), [names]);
     const tribeOf = useCallback((who) => names[who]?.[1] || '', [names]);
-    const ready = events && { beams: true, events: true, cont: conts?.seri.length, map: base, set: true }[tab];
+    const ready = events && { beams: true, events: true, cont: conts?.seri.length, map: base, rank: base && rank }[tab];
 
     return (
         <section>
@@ -466,12 +526,15 @@ const World = ({ t, format, world, act, telegram, fail }) => {
             <div className="hs-switch hs-tabs it-tabs">
                 {TABS.map((key) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{t(`t_${key}`)}</button>)}
             </div>
-            {tab === 'set' ? <Settings t={t} world={world} act={act} telegram={telegram} />
+            {tab === 'set' ? <Settings t={t} world={world} act={act} />
+                : (tab === 'rules' || tab === 'rank') && oldBot ? <p className="hs-notice">{t('oldBot')}</p>
+                : tab === 'rules' ? <IsinRules {...{ t, lang, world, act, telegram, options, draft, fail }} onDraft={setDraft} />
                 : !scanned ? <p className="hs-notice">{t('notYet')}</p>
                     : !ready ? <p className="hs-note" role="status">{t('wait')}</p>
                         : tab === 'beams' ? <Beams {...{ t, format, events, migrations, nameOf, tribeOf }} />
                             : tab === 'events' ? <OtherEvents {...{ t, format, events, nameOf }} />
-                                : tab === 'cont' ? <Continents {...{ t, format }} data={conts} />
+                                : tab === 'cont' ? <Continents {...{ t, format, base, nameOf, tribeOf }} events={live} data={conts} />
+                                    : tab === 'rank' ? <IsinRank {...{ t, format, world, base, hours }} events={live} data={rank} onHours={setHours} onRule={addRule} />
                                     : <Timeline {...{ t, format, world, base, events, nameOf, tribeOf }} />}
         </section>
     );
@@ -483,7 +546,8 @@ const IsinTakibi = () => {
     const t = useMemo(() => isinText(lang), [lang]);
     const format = useMemo(() => {
         const hour = new Intl.DateTimeFormat(lang, { timeStyle: 'short' });
-        return { ...createFormat(lang), hour: (ts) => hour.format(ts * 1000) };
+        const percent = new Intl.NumberFormat(lang, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        return { ...createFormat(lang), hour: (ts) => hour.format(ts * 1000), percent: (n) => percent.format(n / 100) };
     }, [lang]);
 
     const [open, setOpen] = useState(hasSession);
@@ -559,7 +623,7 @@ const IsinTakibi = () => {
                         {data && worlds.length > 0 && <button type="button" className="it-world it-world-add" onClick={() => setAdding(!adding)}>{adding ? t('cancel') : `+ ${t('add')}`}</button>}
                     </div>
                     {data && (adding || worlds.length === 0) && <AddForm t={t} act={act} onDone={() => { setAdding(false); setChosen(null); }} />}
-                    {world && <World key={world.id} {...{ t, format, world, act, fail }} telegram={data.telegram} />}
+                    {world && <World key={world.id} {...{ t, lang, format, world, act, fail }} telegram={data.telegram} />}
                 </>
             )}
         </div>

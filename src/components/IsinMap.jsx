@@ -29,6 +29,7 @@ const fitTo = (points, width) => {
 
 /**
  * villages: Map(köy → [x, y, sahip]) ya da null · colorOf(sahip) → renk ya da null · describe(köy, [x, y, sahip]) → satırlar
+ * marks type 'pick': seçilen köyün çevresine kendi renginde halka (color)
  * beams: ışın olayları · marks: [{ x, y, type: 'conq' | 'new' }] · fitKey değişince harita yeniden sığdırılır
  */
 const IsinMap = ({ villages, beams, marks, colorOf, describe, describeBeam, selected, fitKey, t }) => {
@@ -94,12 +95,13 @@ const IsinMap = ({ villages, beams, marks, colorOf, describe, describeBeam, sele
         ctx.fillStyle = INK.label;
         for (let y = 0; y < 1000; y += 100) for (let x = 0; x < 1000; x += 100) ctx.fillText(`K${continent(x, y)}`, px(x) + 6, py(y) + 17);
 
-        marks.forEach(({ x, y, type }) => {
+        marks.forEach(({ x, y, type, color }) => {
             const [a, b] = [px(x + 0.5), py(y + 0.5)];
-            ctx.strokeStyle = ctx.fillStyle = INK.event;
+            ctx.strokeStyle = ctx.fillStyle = color || INK.event;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            if (type === 'conq') { ctx.arc(a, b, Math.max(4, scale), 0, Math.PI * 2); ctx.stroke(); }
+            if (type === 'pick') { ctx.arc(a, b, Math.max(6, scale + 2), 0, Math.PI * 2); ctx.stroke(); }
+            else if (type === 'conq') { ctx.arc(a, b, Math.max(4, scale), 0, Math.PI * 2); ctx.stroke(); }
             else { ctx.moveTo(a - 4, b); ctx.lineTo(a + 4, b); ctx.moveTo(a, b - 4); ctx.lineTo(a, b + 4); ctx.stroke(); }
         });
 
